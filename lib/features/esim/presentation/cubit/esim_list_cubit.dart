@@ -9,6 +9,22 @@ class EsimListCubit extends AsyncCubit<List<Esim>> {
   final EsimRepository _repository;
   int _session = 0;
 
+  /// Shows the eSIMs saved on the phone straight away and refreshes them from
+  /// the network behind them, so the list opens at once offline (or behind a
+  /// VPN with no internet) instead of after the connection times out.
+  @override
+  Future<void> load({bool silent = false}) async {
+    if (!silent && state is! AsyncData<List<Esim>>) {
+      final saved = await _repository.cached();
+      if (isClosed) return;
+      if (saved.isNotEmpty && state is! AsyncData<List<Esim>>) {
+        put(saved);
+        return super.load(silent: true);
+      }
+    }
+    return super.load(silent: silent);
+  }
+
   Esim? byId(String id) {
     for (final e in state.dataOrNull ?? const <Esim>[]) {
       if (e.id == id) return e;

@@ -84,6 +84,9 @@ class ApiEsimRepository implements EsimRepository {
     );
   }
 
+  @override
+  Future<List<Esim>> cached() => _cached();
+
   Future<List<Esim>> _cached() async {
     try {
       final raw = await secure?.readEsimCache();

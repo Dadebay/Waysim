@@ -76,17 +76,23 @@ class _EsimDetailPageState extends State<EsimDetailPage> {
       body: FutureBuilder<Result<Esim>>(
         future: _load,
         builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
+          // An eSIM already in the list (saved on the phone or loaded before)
+          // opens at once; the refresh runs behind it and, when it fails
+          // offline, the saved copy stays on screen.
+          if (esim == null &&
+              snapshot.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
           final result = snapshot.data;
-          if (result case Error(:final failure)) {
-            return ErrorView(
-              failure: failure,
-              onRetry: () => setState(() {
-                _load = esims.detail(widget.id);
-              }),
-            );
+          if (esim == null) {
+            if (result case Error(:final failure)) {
+              return ErrorView(
+                failure: failure,
+                onRetry: () => setState(() {
+                  _load = esims.detail(widget.id);
+                }),
+              );
+            }
           }
           final detail = esim ?? result!.dataOrNull!;
           _openGuideIfStuck(detail);

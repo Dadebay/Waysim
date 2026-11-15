@@ -12,6 +12,9 @@ class MockEsimRepository implements EsimRepository {
   Future<Result<List<Esim>>> list() => _backend.esims();
 
   @override
+  Future<List<Esim>> cached() async => const [];
+
+  @override
   Future<Result<Esim>> get(String id) => _backend.esim(id);
 
   @override
