@@ -1,9 +1,14 @@
+import 'dart:async';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:waysim/core/error/failure.dart';
 import 'package:waysim/core/network/api_client.dart';
 import 'package:waysim/core/localization/failure_localizer.dart';
+import 'package:waysim/core/bloc/async_cubit.dart';
 import 'package:waysim/core/network/api_helpers.dart';
+import 'package:waysim/core/network/network_info.dart';
 import 'package:waysim/core/network/device_session.dart';
 import 'package:waysim/core/network/interceptors/app_check_interceptor.dart';
 import 'package:waysim/core/network/interceptors/auth_interceptor.dart';
@@ -20,7 +25,11 @@ import 'package:waysim/features/auth/data/auth_token_refresher.dart';
 import 'package:waysim/features/auth/domain/entities/user.dart';
 import 'package:waysim/features/auth/domain/repositories/auth_repository.dart';
 import 'package:waysim/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:waysim/features/catalog/domain/entities/esim_package.dart';
 import 'package:waysim/features/esim/data/api_esim_repository.dart';
+import 'package:waysim/features/esim/domain/entities/esim.dart';
+import 'package:waysim/features/esim/domain/repositories/esim_repository.dart';
+import 'package:waysim/features/esim/presentation/cubit/esim_list_cubit.dart';
 import 'package:waysim/features/wallet/data/api_wallet_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -33,13 +42,19 @@ DioException _offline(RequestOptions o) =>
 
 class _Auth implements AuthRepository {
   Result<User?> restored = const Success(null);
+  User? saved;
+  Completer<Result<User?>>? pending;
   bool signOutThrows = false;
 
   @override
   Future<Result<String>> guestId() async => const Success('guest-1');
 
   @override
-  Future<Result<User?>> restore() async => restored;
+  Future<User?> cachedUser() async => saved;
+
+  @override
+  Future<Result<User?>> restore() async =>
+      pending == null ? restored : pending!.future;
 
   @override
   Future<void> signOut() async {
@@ -260,6 +275,113 @@ void main() {
       expect(await secure.readEsimCache(), isNull);
     });
   });
+  group('offline start', () {
+    test('the saved account shows before the network answers', () async {
+      final auth = _Auth()..saved = _anna;
+      final network = Completer<Result<User?>>();
+      auth.pending = network;
+      final cubit = AuthCubit(auth);
+
+      final done = cubit.restore();
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.isSignedIn, isTrue, reason: 'no waiting for timeouts');
+      expect(cubit.state.user, _anna);
+
+      network.complete(const Error(NetworkFailure()));
+      await done;
+      expect(
+        cubit.state.isSignedIn,
+        isTrue,
+        reason: 'offline is not signed out',
+      );
+    });
+
+    test(
+      'a refused session still ends as guest after the early show',
+      () async {
+        final auth = _Auth()
+          ..saved = _anna
+          ..restored = const Error(UnauthorizedFailure());
+        final cubit = AuthCubit(auth);
+        await cubit.restore();
+        expect(cubit.state.status, AuthStatus.guest);
+      },
+    );
+
+    test('saved eSIMs show first, the network refreshes behind them', () async {
+      final repo = _Esims()..saved = [_esim];
+      final cubit = EsimListCubit(repo);
+      addTearDown(cubit.close);
+
+      final loading = cubit.load();
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.dataOrNull, [_esim]);
+
+      repo.network.complete(const Error(NetworkFailure()));
+      await loading;
+      expect(cubit.state.dataOrNull, [_esim], reason: 'offline keeps the list');
+      expect(cubit.state, isA<AsyncData<List<Esim>>>());
+    });
+
+    test('with nothing saved the list still waits for the network', () async {
+      final repo = _Esims();
+      final cubit = EsimListCubit(repo);
+      addTearDown(cubit.close);
+      final loading = cubit.load();
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state, isA<AsyncLoading<List<Esim>>>());
+      repo.network.complete(Success([_esim]));
+      await loading;
+      expect(cubit.state.dataOrNull, [_esim]);
+    });
+  });
+
+  group('connectivity', () {
+    Future<bool> connected(
+      List<ConnectivityResult> link, {
+      required bool reachable,
+    }) => NetworkInfoImpl(
+      _FakeConnectivity(link),
+      probe: () async => reachable,
+    ).isConnected;
+
+    test('a VPN that has no internet behind it is offline', () async {
+      expect(
+        await connected([ConnectivityResult.vpn], reachable: false),
+        isFalse,
+      );
+      expect(
+        await connected([ConnectivityResult.wifi], reachable: false),
+        isFalse,
+      );
+    });
+
+    test('a link that really reaches the API is online', () async {
+      expect(
+        await connected([ConnectivityResult.vpn], reachable: true),
+        isTrue,
+      );
+    });
+
+    test('no link at all is offline without probing', () async {
+      var probed = false;
+      final info = NetworkInfoImpl(
+        _FakeConnectivity([ConnectivityResult.none]),
+        probe: () async => probed = true,
+      );
+      expect(await info.isConnected, isFalse);
+      expect(probed, isFalse);
+    });
+
+    test('a failing probe counts as offline', () async {
+      final info = NetworkInfoImpl(
+        _FakeConnectivity([ConnectivityResult.wifi]),
+        probe: () async => throw StateError('no route'),
+      );
+      expect(await info.isConnected, isFalse);
+    });
+  });
+
   group('App Check', () {
     test('only POST routes the server checks are protected', () {
       expect(AppCheckInterceptor.isProtected('/v1/orders'), isTrue);
@@ -443,4 +565,43 @@ class _NoToken implements AppAttestation {
 class _FakeToken implements AppAttestation {
   @override
   Future<String?> token() async => 'tok';
+}
+
+final _esim = Esim(
+  id: 'esim-1',
+  destinationCode: 'TR',
+  destinationNames: const {'en': 'Türkiye'},
+  kind: PackageKind.limited,
+  days: 30,
+  status: EsimStatus.notInstalled,
+  smdpAddress: 'smdp.test',
+  activationCode: 'code',
+  iccid: '890000001',
+);
+
+class _Esims implements EsimRepository {
+  List<Esim> saved = const [];
+  final network = Completer<Result<List<Esim>>>();
+
+  @override
+  Future<List<Esim>> cached() async => saved;
+
+  @override
+  Future<Result<List<Esim>>> list() => network.future;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeConnectivity implements Connectivity {
+  _FakeConnectivity(this.link);
+
+  final List<ConnectivityResult> link;
+
+  @override
+  Future<List<ConnectivityResult>> checkConnectivity() async => link;
+
+  @override
+  Stream<List<ConnectivityResult>> get onConnectivityChanged =>
+      Stream.value(link);
 }
