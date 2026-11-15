@@ -67,6 +67,12 @@ class ApiAuthRepository implements AuthRepository {
   });
 
   @override
+  Future<User?> cachedUser() async {
+    if (await secure.readAccessToken() == null) return null;
+    return _cachedUser();
+  }
+
+  @override
   Future<Result<User?>> restore() => apiResult(() async {
     try {
       await device.ensure();

@@ -6,6 +6,10 @@ abstract interface class AuthRepository {
 
   Future<Result<User?>> restore();
 
+  /// The saved profile of the stored session, read from the phone only (no
+  /// network); null when signed out or nothing was saved.
+  Future<User?> cachedUser();
+
   Future<Result<String>> guestId();
 
   Future<Result<void>> requestCode({required String email, String? inviteCode});

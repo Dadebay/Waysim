@@ -72,13 +72,21 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<void> restore() async {
     final revision = _sessionRevision;
+    // Show the saved account at once; waiting for the network (which can take
+    // its full timeout when offline or behind a dead VPN) left the app empty.
+    final saved = await _repository.cachedUser();
+    if (isClosed || revision != _sessionRevision) return;
+    if (saved != null) {
+      emit(AuthState(status: AuthStatus.signedIn, user: saved));
+    }
     final guest = (await _repository.guestId()).dataOrNull;
     final restored = await _repository.restore();
-    final user = restored.dataOrNull;
     _unverified = switch (restored) {
       Error(:final failure) => _canRetryLater(failure),
       _ => false,
     };
+    // A failure that only says "try later" must not undo the saved account.
+    final user = restored.dataOrNull ?? (_unverified ? saved : null);
     if (isClosed || revision != _sessionRevision) return;
     emit(
       AuthState(

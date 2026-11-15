@@ -16,6 +16,9 @@ class MockAuthRepository implements AuthRepository {
   static const _mockToken = 'mock-session';
 
   @override
+  Future<User?> cachedUser() async => null;
+
+  @override
   Future<Result<User?>> restore() async {
     if (await _secure.readAccessToken() != null && _backend.user == null) {
       await _secure.clearSession();

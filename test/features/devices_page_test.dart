@@ -15,6 +15,9 @@ import '../helpers/load_fonts.dart';
 import '../helpers/test_dependencies.dart';
 
 class _DevicesRepository implements AuthRepository {
+  @override
+  Future<User?> cachedUser() async => null;
+
   final removed = <String>[];
   final removal = Completer<Result<void>>();
   var items = const [

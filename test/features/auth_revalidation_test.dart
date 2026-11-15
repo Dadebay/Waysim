@@ -12,6 +12,9 @@ class _Repository implements AuthRepository {
   int calls = 0;
 
   @override
+  Future<User?> cachedUser() async => null;
+
+  @override
   Future<Result<User?>> restore() {
     calls++;
     return response.future;
