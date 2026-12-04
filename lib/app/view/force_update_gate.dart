@@ -1,17 +1,16 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_icons.dart';
 import '../../core/di/injector.dart';
 import '../../core/network/interceptors/upgrade_required_interceptor.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/app_version.dart';
 import '../../core/utils/extensions/context_extensions.dart';
-import '../../core/utils/safe_url.dart';
+import '../../core/utils/store_links.dart';
 import '../../core/widgets/app_button.dart';
 import '../../features/config/domain/entities/app_config.dart';
 import '../../features/config/presentation/cubit/config_cubit.dart';
@@ -120,8 +119,7 @@ class _UpdateScreen extends StatelessWidget {
               AppButton(
                 label: l10n.updateRequiredAction,
                 onPressed: () => launchUrl(
-                  safeHttpsUri(config.storeUrl) ??
-                      Uri.https(AppConstants.webHost, '/app'),
+                  storeUri(fallback: config.storeUrl),
                   mode: LaunchMode.externalApplication,
                 ),
               ),

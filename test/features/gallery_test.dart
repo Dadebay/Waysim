@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:waysim/core/localization/app_localization_delegates.dart';
 import 'package:waysim/core/theme/app_theme.dart';
 import 'package:waysim/features/gallery/presentation/view/gallery_page.dart';
 import 'package:waysim/l10n/app_localizations.dart';
@@ -22,7 +23,7 @@ void main() {
           theme: AppTheme.light,
           locale: locale,
           supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationDelegates,
           home: const GalleryPage(),
         ),
       );
@@ -45,7 +46,7 @@ void main() {
       MaterialApp(
         theme: AppTheme.light,
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationDelegates,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(
             context,

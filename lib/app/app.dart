@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/localization/app_localization_delegates.dart';
 import '../core/constants/app_environment.dart';
 import '../core/network/api_client.dart';
 import '../core/network/api_helpers.dart';
@@ -197,12 +197,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                     themeAnimationCurve: Curves.easeOutCubic,
                     locale: locale,
                     supportedLocales: AppLocalizations.supportedLocales,
-                    localizationsDelegates: const [
-                      AppLocalizations.delegate,
-                      GlobalMaterialLocalizations.delegate,
-                      GlobalWidgetsLocalizations.delegate,
-                      GlobalCupertinoLocalizations.delegate,
-                    ],
+                    localizationsDelegates: appLocalizationDelegates,
                   );
                 },
               );

@@ -1,6 +1,6 @@
 {
   "@@locale": "es",
-  "appName": "Waysim",
+  "appName": "Waysim - Esim for Travel",
   "tabHome": "Inicio",
   "tabMyEsim": "Mis eSIM",
   "tabProfile": "Perfil",
@@ -415,6 +415,9 @@
   "updateRequiredTitle": "Actualiza la aplicación",
   "updateRequiredBody": "Esta versión ya no es compatible. Actualiza Waysim para seguir comprando y usando tus eSIM.",
   "updateRequiredAction": "Actualizar",
+  "updateAvailableTitle": "Hay una nueva versión",
+  "updateAvailableBody": "Actualiza Waysim para disfrutar de las últimas mejoras y correcciones.",
+  "updateAvailableLater": "Ahora no",
   "integrityWarningTitle": "Este dispositivo no puede obtener bonos por invitar",
   "integrityWarningBody": "Tu teléfono parece modificado (root, jailbreak o emulador). Todo lo demás funciona con normalidad.",
   "noConnectionTitle": "Sin conexión",

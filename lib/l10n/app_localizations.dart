@@ -107,7 +107,7 @@ abstract class AppLocalizations {
   /// Brand name. Never translated.
   ///
   /// In en, this message translates to:
-  /// **'Waysim'**
+  /// **'Waysim - Esim for Travel'**
   String get appName;
 
   /// Bottom tab: home / catalog
@@ -2593,6 +2593,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update'**
   String get updateRequiredAction;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is ready'**
+  String get updateAvailableTitle;
+
+  /// No description provided for @updateAvailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Waysim to get the latest improvements and fixes.'**
+  String get updateAvailableBody;
+
+  /// No description provided for @updateAvailableLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get updateAvailableLater;
 
   /// No description provided for @integrityWarningTitle.
   ///

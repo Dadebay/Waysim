@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Waysim';
+  String get appName => 'Waysim - Esim for Travel';
 
   @override
   String get tabHome => 'Home';
@@ -1485,6 +1485,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateRequiredAction => 'Update';
+
+  @override
+  String get updateAvailableTitle => 'A new version is ready';
+
+  @override
+  String get updateAvailableBody =>
+      'Update Waysim to get the latest improvements and fixes.';
+
+  @override
+  String get updateAvailableLater => 'Not now';
 
   @override
   String get integrityWarningTitle => 'This device can’t earn referral bonuses';

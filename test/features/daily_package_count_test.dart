@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+// ignore_for_file: unawaited_futures
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:waysim/app/app.dart';
 import 'package:waysim/core/di/injector.dart';

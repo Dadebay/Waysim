@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:waysim/core/localization/app_localization_delegates.dart';
 import 'package:waysim/core/di/injector.dart';
 import 'package:waysim/core/theme/app_theme.dart';
 import 'package:waysim/features/config/presentation/cubit/config_cubit.dart';
@@ -15,7 +16,7 @@ Widget host(Widget page, {Locale locale = const Locale('en')}) => MaterialApp(
   theme: AppTheme.light,
   locale: locale,
   supportedLocales: AppLocalizations.supportedLocales,
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  localizationsDelegates: appLocalizationDelegates,
   home: BlocProvider.value(value: getIt<ConfigCubit>(), child: page),
 );
 
@@ -56,7 +57,7 @@ We do not sell your personal data.
           MaterialApp(
             theme: theme,
             supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationDelegates,
             builder: (context, child) => MediaQuery(
               data: MediaQuery.of(
                 context,

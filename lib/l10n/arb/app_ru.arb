@@ -1,6 +1,6 @@
 {
   "@@locale": "ru",
-  "appName": "Waysim",
+  "appName": "Waysim - Esim for Travel",
   "tabHome": "Главное",
   "tabMyEsim": "Мои eSIM",
   "tabProfile": "Профиль",
@@ -415,6 +415,9 @@
   "updateRequiredTitle": "Обновите приложение",
   "updateRequiredBody": "Эта версия больше не поддерживается. Обновите Waysim, чтобы покупать и использовать eSIM.",
   "updateRequiredAction": "Обновить",
+  "updateAvailableTitle": "Доступна новая версия",
+  "updateAvailableBody": "Обновите Waysim, чтобы получить последние улучшения и исправления.",
+  "updateAvailableLater": "Не сейчас",
   "integrityWarningTitle": "С этого устройства нельзя получать реферальные бонусы",
   "integrityWarningBody": "Ваш телефон похож на изменённый (root, jailbreak или эмулятор). Всё остальное работает как обычно.",
   "noConnectionTitle": "Нет подключения",

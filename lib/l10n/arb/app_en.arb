@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appName": "Waysim",
+  "appName": "Waysim - Esim for Travel",
   "@appName": {
     "description": "Brand name. Never translated."
   },
@@ -871,6 +871,9 @@
   "updateRequiredTitle": "Please update the app",
   "updateRequiredBody": "This version is no longer supported. Update Waysim to keep buying and using your eSIMs.",
   "updateRequiredAction": "Update",
+  "updateAvailableTitle": "A new version is ready",
+  "updateAvailableBody": "Update Waysim to get the latest improvements and fixes.",
+  "updateAvailableLater": "Not now",
   "integrityWarningTitle": "This device can’t earn referral bonuses",
   "integrityWarningBody": "Your phone looks modified (root, jailbreak or emulator). Everything else works as usual.",
   "noConnectionTitle": "You're offline",

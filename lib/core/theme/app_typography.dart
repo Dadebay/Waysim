@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract final class AppTypography {
   static const family = 'Gilroy';
@@ -19,7 +19,6 @@ abstract final class AppTypography {
     fontFamily: family,
     fontFamilyFallback: _cjkFallback,
     fontSize: size,
-
     height: height / size,
     fontWeight: weight,
     letterSpacing: letterSpacing,

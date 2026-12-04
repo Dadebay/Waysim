@@ -49,6 +49,10 @@ class FcmPushService implements PushService {
       }
 
       await _logPermission(messaging);
+      final current = await messaging.getNotificationSettings();
+      if (current.authorizationStatus == AuthorizationStatus.notDetermined) {
+        unawaited(requestPermission());
+      }
 
       FirebaseMessaging.onBackgroundMessage(_backgroundHandler);
       FirebaseMessaging.onMessage.listen(_onForeground);
@@ -165,7 +169,7 @@ class FcmPushService implements PushService {
         if (status == AuthorizationStatus.denied)
           'Denied: iPhone Settings → Waysim → Notifications → Allow.',
         if (status == AuthorizationStatus.notDetermined)
-          'Not asked yet (release builds ask after the first purchase).',
+          'Not asked yet (the app asks at launch).',
       ],
     );
   }

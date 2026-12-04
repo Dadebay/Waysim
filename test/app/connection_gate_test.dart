@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:waysim/core/localization/app_localization_delegates.dart';
 import 'package:waysim/app/view/connection_gate.dart';
 import 'package:waysim/core/theme/app_theme.dart';
 import 'package:waysim/core/widgets/no_connection_art.dart';
@@ -13,7 +14,7 @@ Widget host(FakeNetworkInfo network, {Locale locale = const Locale('en')}) =>
       theme: AppTheme.light,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationDelegates,
       home: ConnectionGate(
         networkInfo: network,
         child: const Scaffold(body: Center(child: Text('the app'))),

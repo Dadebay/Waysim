@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:waysim/core/localization/app_localization_delegates.dart';
 import 'package:waysim/core/di/injector.dart';
 import 'package:waysim/core/theme/app_theme.dart';
 import 'package:waysim/features/auth/presentation/cubit/auth_cubit.dart';
@@ -32,7 +33,7 @@ void main() {
         child: MaterialApp(
           theme: AppTheme.light,
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const ChatPage(),
         ),

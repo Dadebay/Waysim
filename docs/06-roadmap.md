@@ -156,6 +156,10 @@ Sayaç: `dart run tool/roadmap_status.dart` (aşağıdaki onay kutularını okur
 - [ ] **T8.15** App Check yayını: yeni sürüm yayında `app_check_issue` olayları (`token_missing`, `rejected`) izlenir; sayılar sıfıra yakın ve sabit olunca backend'de enforce açılır
 - [ ] **T8.16** `GET /v1/meta` → `payments.iosAppStoreOnly` (2026-11-01) uygulamada yok: `true` iken iOS'ta kripto ve diğer ödeme yöntemleri gizlenmeli (App Store satın alımı gerekir)
 - [x] **T8.17** Offline kullanım: bağlantı durumu API'ye gerçekten ulaşılarak doğrulanır (VPN açık + internet yok = offline, "Continue offline" ekranı çıkar); açılışta kayıtlı hesap hemen gösterilir; kayıtlı eSIM'ler ağı beklemeden listelenir ve detay sayfası kayıtlı kopyadan hemen açılır (arka planda yenilenir)
+- [x] **T8.18** Bildirim izni açılışta istenir (`FcmPushService.init`, izin hiç sorulmamışsa); önceden yalnız ilk satın alımdan sonra soruluyordu, bu yüzden Firebase kampanya bildirimleri (iOS + Android 13+) cihazda görünmüyordu
+- [x] **T8.19** Yeni sürüm bottom sheet'i (`update_prompt.dart`): açılışta mağazadaki sürümle karşılaştırır (iOS: iTunes lookup, Android: Play `in_app_update`), yeni sürüm varsa "Güncelle / Şimdi değil" sheet'i gösterir; "Şimdi değil" 3 gün susturur, daha yeni sürüm çıkınca hemen tekrar sorar. Zorunlu güncelleme (`ForceUpdateGate`) ayrı kalır
+- [x] **T8.20** iOS ikon rozeti (kırmızı "1") uygulama açılınca silinmiyordu: push'un `badge` değerini hiçbir şey sıfırlamıyordu. `SceneDelegate.sceneDidBecomeActive` artık rozeti ve bildirim merkezindeki bildirimleri temizler
+- [x] **T8.21** Sürüm 1.0.7 (build 13) iki platformda aynı: iOS `project.pbxproj`'daki sabit `FLUTTER_BUILD_NAME/NUMBER` silindi, artık tek kaynak `pubspec.yaml`; AAB üretildi, IPA App Store Connect'e yüklendi (store'larda önceki: iOS 1.0.6/12, Android 1.0.5/11). Ana ekran adı iOS'ta da "Waysim"
 - [ ] **T8.10** 73d137e'nin sildiği ~3000 satır yorumun geri getirilmesi (dosya dosya; tam revert 22 çakışma verdi)
 - [ ] **T8.11** Pull request açıklaması (ne eklendi, neden, test) ve review için PR
 - [ ] **T8.12** `requestId`'yi hata ekranında/destek e-postasında göstermek

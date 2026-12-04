@@ -3,6 +3,8 @@ import 'package:dio/dio.dart';
 import '../network/interceptors/upgrade_required_interceptor.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
+import '../constants/app_constants.dart';
+import '../services/store_version_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/cubit/locale_cubit.dart';
@@ -131,6 +133,9 @@ void _registerCore() {
       () => FirebaseSetup.ready ? CrashlyticsReporter() : LogCrashReporter(),
     )
     ..registerLazySingleton<SlowFrameReporter>(NoopSlowFrameReporter.new)
+    ..registerLazySingleton<StoreVersionService>(
+      () => StoreVersionServiceImpl(bundleId: AppConstants.bundleId),
+    )
     ..registerLazySingleton<LocalNotificationsService>(
       LocalNotificationsService.new,
     )

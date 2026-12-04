@@ -43,8 +43,8 @@ class NoopPushService implements PushService {
   Future<void> setNewsEnabled({required bool enabled}) async {}
 }
 
-/// Asks for notification permission once, right after the first purchase,
-/// when the reason to allow it (eSIM updates) is obvious. Never at launch.
+/// Backup ask for notification permission right after the first purchase, for
+/// users who dismissed nothing yet. The launch ask lives in FcmPushService.
 class PushPermissionGate {
   PushPermissionGate(this._push, this._storage);
 

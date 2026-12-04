@@ -1,9 +1,11 @@
+// ignore_for_file: unawaited_futures
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:waysim/core/localization/app_localization_delegates.dart';
 import 'package:waysim/app/app.dart';
 import 'package:waysim/app/cubit/locale_cubit.dart';
 import 'package:waysim/app/cubit/theme_cubit.dart';
@@ -341,7 +343,7 @@ void main() {
               themeMode: themeMode,
               locale: locale,
               supportedLocales: AppLocalizations.supportedLocales,
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              localizationsDelegates: appLocalizationDelegates,
               home: const SettingsPage(),
             ),
           ),

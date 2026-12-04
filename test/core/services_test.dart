@@ -1,7 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:waysim/core/localization/app_localization_delegates.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:waysim/app/view/force_update_gate.dart';
 import 'package:waysim/core/network/interceptors/app_check_interceptor.dart';
@@ -161,7 +162,7 @@ void main() {
       child: MaterialApp(
         theme: AppTheme.light,
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationDelegates,
         home: ForceUpdateGate(
           currentVersion: version,
           child: const Scaffold(body: Text('the app')),

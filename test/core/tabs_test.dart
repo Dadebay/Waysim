@@ -1,7 +1,8 @@
 import 'dart:ui' show Tristate;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:waysim/core/localization/app_localization_delegates.dart';
 import 'package:waysim/app/view/widgets/app_tab_bar.dart';
 import 'package:waysim/core/theme/app_theme.dart';
 import 'package:waysim/core/widgets/segmented_tabs.dart';
@@ -14,7 +15,7 @@ Widget host(Widget child, {bool reduceMotion = false}) => MaterialApp(
   theme: AppTheme.light,
   locale: const Locale('en'),
   supportedLocales: AppLocalizations.supportedLocales,
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  localizationsDelegates: appLocalizationDelegates,
   builder: (context, app) => MediaQuery(
     data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion),
     child: app!,

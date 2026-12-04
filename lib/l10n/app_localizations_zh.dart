@@ -9,7 +9,7 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appName => 'Waysim';
+  String get appName => 'Waysim - Esim for Travel';
 
   @override
   String get tabHome => '首页';
@@ -1405,6 +1405,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get updateRequiredAction => '更新';
+
+  @override
+  String get updateAvailableTitle => '有新版本可用';
+
+  @override
+  String get updateAvailableBody => '更新 Waysim，获取最新的改进和修复。';
+
+  @override
+  String get updateAvailableLater => '以后再说';
 
   @override
   String get integrityWarningTitle => '此设备无法获得邀请奖励';

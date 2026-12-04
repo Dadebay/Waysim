@@ -1,6 +1,6 @@
 {
   "@@locale": "zh",
-  "appName": "Waysim",
+  "appName": "Waysim - Esim for Travel",
   "tabHome": "首页",
   "tabMyEsim": "我的 eSIM",
   "tabProfile": "我的",
@@ -415,6 +415,9 @@
   "updateRequiredTitle": "请更新应用",
   "updateRequiredBody": "此版本已不再支持。请更新 Waysim 以继续购买和使用 eSIM。",
   "updateRequiredAction": "更新",
+  "updateAvailableTitle": "有新版本可用",
+  "updateAvailableBody": "更新 Waysim，获取最新的改进和修复。",
+  "updateAvailableLater": "以后再说",
   "integrityWarningTitle": "此设备无法获得邀请奖励",
   "integrityWarningBody": "你的手机似乎被修改过（root、越狱或模拟器）。其他功能不受影响。",
   "noConnectionTitle": "当前无网络",

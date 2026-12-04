@@ -2,7 +2,7 @@ name: waysim
 description: "Waysim — travel eSIM reseller app (iOS & Android)."
 publish_to: 'none'
 
-version: 1.0.2+7
+version: 1.0.7+13
 
 environment:
   sdk: ^3.12.0
@@ -71,6 +71,9 @@ dependencies:
   flutter_markdown_plus: ^1.0.12
   markdown: ^7.3.1
 
+  material_ui: any
+  cupertino_ui: any
+  in_app_update: ^5.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

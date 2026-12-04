@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+// ignore_for_file: unawaited_futures
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:waysim/core/localization/app_localization_delegates.dart';
 import 'package:go_router/go_router.dart';
 import 'package:waysim/core/di/injector.dart';
 import 'package:waysim/core/theme/app_theme.dart';
@@ -60,7 +62,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const OrdersPage(),
       ),
@@ -88,7 +90,7 @@ void main() {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: mode,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: const OrdersPage(),
     );
@@ -160,7 +162,7 @@ void main() {
       MaterialApp.router(
         routerConfig: router,
         theme: AppTheme.light,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
       ),
     );
@@ -213,7 +215,7 @@ void main() {
       MaterialApp.router(
         routerConfig: router,
         theme: AppTheme.light,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
       ),
     );

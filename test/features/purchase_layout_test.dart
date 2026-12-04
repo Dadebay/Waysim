@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:waysim/core/localization/app_localization_delegates.dart';
 import 'package:waysim/core/theme/app_theme.dart';
 import 'package:waysim/features/catalog/data/mock/catalog_fixtures.dart';
 import 'package:waysim/features/catalog/presentation/widgets/package_details_sheet.dart';
 import 'package:waysim/features/purchase/presentation/purchase_subject.dart';
 import 'package:waysim/features/purchase/presentation/view/purchase_page.dart';
-import 'package:waysim/l10n/app_localizations.dart';
 import 'package:waysim/mock/mock_backend.dart';
 
 import '../helpers/load_fonts.dart';
@@ -32,12 +31,7 @@ void main() {
   Widget app(Widget child) => MaterialApp(
     theme: AppTheme.light,
     locale: const Locale('en'),
-    localizationsDelegates: const [
-      AppLocalizations.delegate,
-      GlobalMaterialLocalizations.delegate,
-      GlobalWidgetsLocalizations.delegate,
-      GlobalCupertinoLocalizations.delegate,
-    ],
+    localizationsDelegates: appLocalizationDelegates,
     home: child,
   );
 

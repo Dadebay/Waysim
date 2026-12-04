@@ -1,5 +1,12 @@
 abstract final class AppConstants {
-  static const appName = 'Waysim';
+  static const appName = 'Waysim - Esim for Travel';
+
+  static const bundleId = 'com.waysim.app';
+
+  static const appStoreUrl =
+      'https://apps.apple.com/us/app/waysim/id6826612017';
+  static const playStoreUrl =
+      'https://play.google.com/store/apps/details?id=com.waysim.app';
 
   static const webHost = 'waysim.co';
 

@@ -1,4 +1,9 @@
-import 'package:flutter/material.dart';
+// flutter_markdown_plus still expects the framework ThemeData.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart'
+    as flutter_material
+    show Brightness, TextTheme, ThemeData;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -649,7 +654,7 @@ class _DocumentBody extends StatelessWidget {
                 ? const [MobileLegalTableSyntax()]
                 : null,
             padding: const EdgeInsets.all(AppSpacing.page),
-            styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context))
+            styleSheet: MarkdownStyleSheet.fromTheme(_frameworkTheme(context))
                 .copyWith(
                   p: context.text.body,
                   h1: context.text.h1,
@@ -684,4 +689,24 @@ class _DocumentBody extends StatelessWidget {
               ),
           ],
         );
+}
+
+/// flutter_markdown_plus reads the framework's ThemeData, not material_ui's:
+/// carry over the brightness and text styles of the app theme.
+flutter_material.ThemeData _frameworkTheme(BuildContext context) {
+  final theme = Theme.of(context);
+  final t = theme.textTheme;
+  return flutter_material.ThemeData(
+    brightness: theme.brightness == Brightness.dark
+        ? flutter_material.Brightness.dark
+        : flutter_material.Brightness.light,
+    textTheme: flutter_material.TextTheme(
+      headlineSmall: t.headlineSmall,
+      titleLarge: t.titleLarge,
+      titleMedium: t.titleMedium,
+      bodyLarge: t.bodyLarge,
+      bodyMedium: t.bodyMedium,
+      bodySmall: t.bodySmall,
+    ),
+  );
 }

@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:waysim/core/localization/app_localization_delegates.dart';
 import 'package:waysim/app/app.dart';
 import 'package:waysim/core/constants/app_icons.dart';
 import 'package:waysim/core/di/injector.dart';
@@ -77,7 +78,7 @@ void main() {
     Widget carousel() => MaterialApp(
       theme: AppTheme.light,
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationDelegates,
       home: Scaffold(
         body: PromoCarousel(
           interval: const Duration(seconds: 10),
