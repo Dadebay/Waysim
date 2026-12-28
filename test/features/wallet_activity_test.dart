@@ -54,9 +54,8 @@ void main() {
     tester,
   ) async {
     final wallet = _Wallet();
-    getIt
-      ..unregister<WalletRepository>()
-      ..registerSingleton<WalletRepository>(wallet);
+    await getIt.unregister<WalletRepository>();
+    getIt.registerSingleton<WalletRepository>(wallet);
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
@@ -80,9 +79,8 @@ void main() {
 
   testWidgets('each empty orders tab shows its illustration', (tester) async {
     final wallet = _EmptyWallet();
-    getIt
-      ..unregister<WalletRepository>()
-      ..registerSingleton<WalletRepository>(wallet);
+    await getIt.unregister<WalletRepository>();
+    getIt.registerSingleton<WalletRepository>(wallet);
 
     Widget app(ThemeMode mode) => MaterialApp(
       theme: AppTheme.light,
@@ -140,9 +138,8 @@ void main() {
     tester,
   ) async {
     final wallet = _PaymentWallet();
-    getIt
-      ..unregister<WalletRepository>()
-      ..registerSingleton<WalletRepository>(wallet);
+    await getIt.unregister<WalletRepository>();
+    getIt.registerSingleton<WalletRepository>(wallet);
     final router = GoRouter(
       initialLocation: '/orders',
       routes: [
@@ -182,9 +179,8 @@ void main() {
     tester,
   ) async {
     final wallet = _DetailWallet();
-    getIt
-      ..unregister<WalletRepository>()
-      ..registerSingleton<WalletRepository>(wallet);
+    await getIt.unregister<WalletRepository>();
+    getIt.registerSingleton<WalletRepository>(wallet);
     final router = GoRouter(
       initialLocation: '/orders',
       routes: [

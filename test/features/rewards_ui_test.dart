@@ -135,11 +135,10 @@ void main() {
 
   testWidgets('no quote, no payment', (tester) async {
     final router = await _start(tester);
-    getIt
-      ..unregister<QuoteCubit>()
-      ..registerFactoryParam<QuoteCubit, String, int?>(
-        (id, days) => QuoteCubit(_NoQuote(), packageId: id, days: days),
-      );
+    await getIt.unregister<QuoteCubit>();
+    getIt.registerFactoryParam<QuoteCubit, String, int?>(
+      (id, days) => QuoteCubit(_NoQuote(), packageId: id, days: days),
+    );
     await _openCheckout(tester, router);
 
     expect(_pay(tester).onPressed, isNull);

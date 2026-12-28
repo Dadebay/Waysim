@@ -65,9 +65,8 @@ void main() {
 
   testWidgets('reports a tapped push with its delivery id', (tester) async {
     final push = _TestPushService();
-    getIt
-      ..unregister<PushService>()
-      ..registerSingleton<PushService>(push);
+    await getIt.unregister<PushService>();
+    getIt.registerSingleton<PushService>(push);
 
     final requests = <RequestOptions>[];
     final dio = Dio(BaseOptions(baseUrl: 'https://api.test'));
@@ -85,9 +84,8 @@ void main() {
         },
       ),
     );
-    getIt
-      ..unregister<ApiClient>()
-      ..registerSingleton<ApiClient>(ApiClient(dio));
+    await getIt.unregister<ApiClient>();
+    getIt.registerSingleton<ApiClient>(ApiClient(dio));
 
     await tester.pumpWidget(const App());
     await tester.pumpAndSettle();
@@ -158,9 +156,8 @@ void main() {
     tester,
   ) async {
     final push = _TestPushService();
-    getIt
-      ..unregister<PushService>()
-      ..registerSingleton<PushService>(push);
+    await getIt.unregister<PushService>();
+    getIt.registerSingleton<PushService>(push);
     final dio = Dio(BaseOptions(baseUrl: 'https://api.test'));
     dio.interceptors.add(
       InterceptorsWrapper(
@@ -173,9 +170,8 @@ void main() {
         ),
       ),
     );
-    getIt
-      ..unregister<ApiClient>()
-      ..registerSingleton<ApiClient>(ApiClient(dio));
+    await getIt.unregister<ApiClient>();
+    getIt.registerSingleton<ApiClient>(ApiClient(dio));
     final storage = getIt<SecureStorage>();
     await storage.saveDeviceToken('guest-token');
     await storage.saveTokens(

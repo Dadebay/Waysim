@@ -151,13 +151,12 @@ Future<MockBackend> setUpTestDependencies({
   await getIt.reset();
   await configureDependencies(useMockApi: true);
 
-  getIt
-    ..unregister<SecureStorage>()
-    ..registerSingleton<SecureStorage>(MemorySecureStorage())
-    ..unregister<MockBackend>()
-    ..unregister<EsimCompatibility>()
-    ..unregister<AnalyticsService>()
-    ..unregister<NetworkInfo>();
+  await getIt.unregister<SecureStorage>();
+  getIt.registerSingleton<SecureStorage>(MemorySecureStorage());
+  await getIt.unregister<MockBackend>();
+  await getIt.unregister<EsimCompatibility>();
+  await getIt.unregister<AnalyticsService>();
+  await getIt.unregister<NetworkInfo>();
 
   final mock =
       backend ??

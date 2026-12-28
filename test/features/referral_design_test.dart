@@ -89,11 +89,10 @@ void main() {
   testWidgets('empty invites card uses the matching light and dark artwork', (
     tester,
   ) async {
-    getIt
-      ..unregister<ReferralRepository>()
-      ..registerSingleton<ReferralRepository>(
-        _EmptyInvitesRepository(getIt<MockBackend>()),
-      );
+    await getIt.unregister<ReferralRepository>();
+    getIt.registerSingleton<ReferralRepository>(
+      _EmptyInvitesRepository(getIt<MockBackend>()),
+    );
 
     await tester.pumpWidget(const App());
     await tester.pumpAndSettle();
@@ -175,14 +174,13 @@ void main() {
   testWidgets(
     'sharing uses the Waysim link and logo even if API host changes',
     (tester) async {
-      getIt
-        ..unregister<ReferralRepository>()
-        ..registerSingleton<ReferralRepository>(
-          _EmptyInvitesRepository(
-            getIt<MockBackend>(),
-            link: Uri.parse('https://other.example/r/PHISH'),
-          ),
-        );
+      await getIt.unregister<ReferralRepository>();
+      getIt.registerSingleton<ReferralRepository>(
+        _EmptyInvitesRepository(
+          getIt<MockBackend>(),
+          link: Uri.parse('https://other.example/r/PHISH'),
+        ),
+      );
       const shareChannel = MethodChannel('dev.fluttercommunity.plus/share');
       const pathChannel = MethodChannel('plugins.flutter.io/path_provider');
       final shareDirectory = (await tester.runAsync(
