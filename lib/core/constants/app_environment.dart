@@ -36,6 +36,13 @@ abstract final class AppEnvironment {
     defaultValue: true,
   );
 
+  /// Public SDK keys of the RevenueCat apps. Without one the store sells
+  /// nothing: leave them out until the backend credits RevenueCat purchases.
+  static const revenueCatIosKey = String.fromEnvironment('REVENUECAT_IOS_KEY');
+  static const revenueCatAndroidKey = String.fromEnvironment(
+    'REVENUECAT_ANDROID_KEY',
+  );
+
   static bool get isProd => flavor == Flavor.prod;
 
   static bool get enableLogging => !isProd && !kReleaseMode;

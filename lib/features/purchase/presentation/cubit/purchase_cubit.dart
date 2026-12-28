@@ -52,6 +52,8 @@ class PurchaseCubit extends Cubit<PurchaseState> {
     required this._analytics,
     required this.package,
     this.esimId,
+    this.extras = const OrderExtras(),
+    this.quote,
   }) : super(const PurchaseState());
 
   final PurchaseRepository _repository;
@@ -61,6 +63,8 @@ class PurchaseCubit extends Cubit<PurchaseState> {
   final AnalyticsService _analytics;
   final EsimPackage package;
   final String? esimId;
+  final OrderExtras extras;
+  final OrderQuote? quote;
 
   final String _key = const Uuid().v4();
   Timer? _slowTimer;
@@ -79,25 +83,11 @@ class PurchaseCubit extends Cubit<PurchaseState> {
       level: Level.info,
     );
     emit(const PurchaseState());
-    _slowTimer?.cancel();
-    _slowTimer = Timer(AppConstants.orderWaitLimit, () {
-      if (!isClosed && state.phase == PurchasePhase.processing) {
-        AppLogger.w(
-          '[ORDER] Still processing after ${AppConstants.orderWaitLimit.inSeconds}s packageId=${package.id}',
-        );
-        emit(const PurchaseState(slow: true));
-      }
-    });
+    _startSlowTimer();
 
     final id = esimId;
     final result = id == null
-        ? await _repository.buy(
-            packageId: package.id,
-            idempotencyKey: _key,
-            expectedPrice: package.price,
-            days: package.purchaseDays,
-            cancelled: () => isClosed,
-          )
+        ? await _buy()
         : await _repository.topUp(
             esimId: id,
             packageId: package.id,
@@ -158,6 +148,28 @@ class PurchaseCubit extends Cubit<PurchaseState> {
         emit(PurchaseState(phase: PurchasePhase.failed, failure: failure));
     }
   }
+
+  void _startSlowTimer() {
+    _slowTimer?.cancel();
+    _slowTimer = Timer(AppConstants.orderWaitLimit, () {
+      if (!isClosed && state.phase == PurchasePhase.processing) {
+        AppLogger.w(
+          '[ORDER] Still processing after ${AppConstants.orderWaitLimit.inSeconds}s packageId=${package.id}',
+        );
+        emit(const PurchaseState(slow: true));
+      }
+    });
+  }
+
+  // The body is fixed for the life of this cubit, so one key serves retries.
+  Future<Result<PurchaseReceipt>> _buy() => _repository.buy(
+    packageId: package.id,
+    idempotencyKey: _key,
+    expectedPrice: quote?.amount ?? package.price,
+    days: package.purchaseDays,
+    extras: extras,
+    cancelled: () => isClosed,
+  );
 
   Future<void> _loadEsim(String id) async {
     try {

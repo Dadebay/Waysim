@@ -10,7 +10,7 @@ feature-first, katmanlı, **BLoC/Cubit**. Amaç: aynı alışkanlıkları ve ça
 | State management: `bloc`, `flutter_bloc`, `equatable`, `hydrated_bloc` | Aynı. Tema + dil `HydratedCubit` (kalıcı). Özellik durumu `Cubit`/`Bloc`. |
 | DI: `get_it` (`core/di/injector.dart`, her feature için `_registerX()`) | Aynı |
 | Router: `go_router` | Aynı + `StatefulShellRoute` (3 sekme) + deep link |
-| Network: `dio` + `ApiClient` (envelope açar, `AppException` fırlatır) + interceptor'lar | Aynı; `AuthInterceptor` **refresh token** akışına uyarlanır; `LanguageInterceptor` 5 dile |
+| Network: `dio` + `ApiClient` (envelope açar, `AppException` fırlatır) + interceptor'lar | Aynı; `AuthInterceptor` **refresh token** akışına uyarlanır; `LanguageInterceptor` backend'in bildiği 5 dile (diğerleri `en`) |
 | Hata: `Result<T>` (Success/Error), `Failure`, `AppException` → `toFailure()` | Aynı; `ApiCodes` Waysim hata kodlarıyla değişir |
 | Depolama: `LocalStorage` (shared_preferences), `SecureStorage` (flutter_secure_storage) | Aynı (secure'a access+refresh token) |
 | `AppLogger`, `AppBlocObserver`, `ApiLogInterceptor` (renkli log, prod'da sessiz) | Aynı |
@@ -19,7 +19,7 @@ feature-first, katmanlı, **BLoC/Cubit**. Amaç: aynı alışkanlıkları ve ça
 | UI paketleri: `flutter_svg`, `shimmer`, `cached_network_image`, `url_launcher`, `share_plus` | Aynı |
 | Test: `bloc_test`, `mocktail`, `flutter_lints` + elyeter lint kuralları | Aynı |
 | Flavor: `--dart-define=FLAVOR/API_BASE_URL` (`AppEnvironment`) | Aynı (dev/staging/prod) |
-| l10n: `flutter gen-l10n`, ARB, `context.l10n` | Aynı; **5 dil** |
+| l10n: `flutter gen-l10n`, ARB, `context.l10n` | Aynı; **19 dil** |
 
 **Alınmadı:** `camera`/`image_picker`/`image` (görsel arama, avatar), e-ticaret feature'ları (cart/product/brand…), TMT para birimi, InterDisplay/Qurova
 fontları (Waysim **Gilroy** kullanıyor — dosyalar elyeter'de değil, proje sahibinin `Salon` projesinden alındı), yüzen kapsül nav bar, ürün/kategori görselleri, `LanguageInterceptor`'daki tk/ru kısıtı.
@@ -28,7 +28,7 @@ fontları (Waysim **Gilroy** kullanıyor — dosyalar elyeter'de değil, proje s
 
 | Paket | Neden |
 | --- | --- |
-| `qr_flutter` | eSIM QR kodu, kripto ödeme QR'ı |
+| `qr_flutter` | eSIM QR kodu |
 | `device_info_plus` | iOS model → eSIM uyumluluğu; "Мои устройства" cihaz modeli |
 | `package_info_plus` | "О приложении" sürüm |
 | `uuid` | idempotency key (sipariş/yükleme) |
@@ -74,7 +74,7 @@ lib/
 │  ├─ catalog/     # ülkeler, bölgeler, paketler, arama, son aramalar
 │  ├─ purchase/    # uyumluluk, onay, sipariş durumu
 │  ├─ esim/        # Мои eSIM, kart, QR, kurulum, kullanım, top-up
-│  ├─ wallet/      # bakiye, yükleme (PayPal/kripto), siparişler
+│  ├─ wallet/      # bakiye, yükleme (RevenueCat), siparişler
 │  ├─ referral/
 │  ├─ support/     # destek sheet'i, AI chat
 │  ├─ profile/     # profil, ayarlar, cihazlar, hesap silme

@@ -45,6 +45,21 @@ abstract final class PushRouter {
           'reward':
         return AppRoute.profile.path;
 
+      case 'gift_received' || 'gift_installed':
+        final gift = data['giftId'];
+        return gift != null && _id.hasMatch(gift)
+            ? AppRoute.gift.withParams({'id': gift})
+            : AppRoute.gifts.path;
+
+      case 'level_up' || 'season_ending' || 'season_ending_top':
+        return AppRoute.achievements.path;
+
+      case 'friend_request' || 'friend_accepted':
+        return AppRoute.friends.path;
+
+      case 'referral_coins' || 'referral_coins_invitee':
+        return AppRoute.coins.path;
+
       case 'referral_bonus':
         return AppRoute.referral.path;
 
@@ -84,18 +99,24 @@ abstract final class PushRouter {
         'support' => AppRoute.supportChat.path,
         'referral' => AppRoute.referral.path,
         'orders' => AppRoute.orders.path,
+        'achievements' => AppRoute.achievements.path,
+        'coins' => AppRoute.coins.path,
+        'friends' => AppRoute.friends.path,
+        'gifts' => AppRoute.gifts.path,
         _ => null,
       };
     }
     if (parts.length != 2 || !_id.hasMatch(parts[1])) return null;
     return switch (parts[0]) {
       'esim' || 'esims' => AppRoute.esim.withParams({'id': parts[1]}),
-      'payment' => '${AppRoute.balanceTopUp.path}?paymentId=${parts[1]}',
+      'payment' => AppRoute.paymentDetail.withParams({'id': parts[1]}),
       'destination' ||
       'location' ||
       'country' ||
       'region' => AppRoute.destination.withParams({'code': parts[1]}),
       'orders' => AppRoute.orders.path,
+      'gifts' => AppRoute.gift.withParams({'id': parts[1]}),
+      'friend' => '${AppRoute.addFriend.path}?id=${parts[1]}',
       'packages' => '/package/${Uri.encodeComponent(parts[1])}',
       'legal' => AppRoute.legalDocument.withParams({'id': parts[1]}),
       'r' || 'invite' => AppRoute.invite.withParams({'code': parts[1]}),

@@ -4,6 +4,22 @@ Contract between the Flutter app and the backend. Every change to an endpoint is
 
 ## 0. Changelog
 
+- **2026-12-22** — card payments (Stripe) replace crypto. NOWPayments is gone: `GET /v1/payments/crypto/currencies` and `Payment.crypto` no longer exist, `provider: "crypto"` is refused. What the app must do (§3 **Card payments**):
+  - **Stripe SDK:** show Stripe's `PaymentSheet` (cards, Apple Pay, Google Pay, Link, saved cards). `GET /v1/meta` → `payments.stripe` has the publishable key, the merchant name and country (`null` while card payments are off).
+  - **Top-up:** `POST /v1/payments { amountCents }` → `Payment` with `stripe` (the sheet's client secrets). After the sheet, poll `GET /v1/payments/:id` until `credited`.
+  - **Pay a checkout by card:** `POST /v1/payments { order: <the POST /v1/orders body> }` charges the money part of the checkout (after coins); the backend places the order as soon as the payment goes through → `Payment.order.orderId`, then follow the order as usual. When the order cannot be placed any more (`Payment.order.error`, e.g. `price_changed`), the money is on the balance.
+  - **`Payment`** gained `purpose` (`topup` | `order`), `stripe`, `method` (card brand, last 4, wallet), `order`, `refundedCents`; `crypto` removed. New ledger kind `card_refund` (money sent back to the card).
+- **2026-12-22** — Way Coin, levels, tickets, friends and gifts (§3 **Way Coin**, **Friends and gifts**). Everything is behind `GET /v1/me` → `rewards.enabled` (off until the admin switches the program on): when `false` hide levels, coins, tickets, friends and gifts and keep the old referral screen. What the app must do:
+  - **New screens and endpoints:** `GET /v1/rewards` (level, season, coins, ticket preview, rules, unseen one-time screens), `GET /v1/rewards/tickets`, `GET /v1/rewards/coins`, `GET /v1/rewards/events` + `POST /v1/rewards/events/ack`; friends `GET/POST/DELETE /v1/friends…` (search by exact id, requests, block); gifts `GET /v1/gifts`, `GET /v1/gifts/:id`, `POST /v1/gifts/:id/open`.
+  - **Checkout:** `POST /v1/orders/quote` returns the coin/money split and what the order earns before paying. `POST /v1/orders` accepts `coins` (pay part or all with coins), `gift: { to, wrap?, message? }` (the eSIM is for a friend) or `alsoGift` («Ещё одну для друга?»: one for me + one for a friend in one payment; the response's `giftOrder`). An order paid with any coins earns no level step and no coins.
+  - **`Order`** gained `coinsSpent`, `coinsCents`, `cashCents`, `cashFormatted`, `gift`; new kind `gift` (its `esimId` is always `null` for the buyer — the eSIM is the friend's) and status `refunded` (an admin refund of a done order).
+  - **`EsimCard`/`EsimDetail`** gained `gift` («Подарок от …») for an eSIM a friend bought you.
+  - **Profile photo:** `POST /v1/me/avatar` (multipart `file`), `DELETE /v1/me/avatar`; `Me` gained `avatarUrl` and `rewards { enabled, level, levelName, coinBalance }`.
+  - **Device:** send `esimSupported` (does this phone support eSIM) in `POST /v1/devices` and `PUT /v1/devices/me`; friends see it before paying for a gift.
+  - **Referral under Way Coin:** `GET /v1/referral` → `reward: "coins"`, `coins { inviter, invitee, minPurchaseCents, perYear }`, `stats.earnedCoins`; invitations gained `nickname`, `avatarUrl`, `hasEsim`, `coins`. The old $ bonus is not paid while the program is on.
+  - **New pushes:** `gift_received`, `gift_installed`, `level_up`, `friend_request`, `friend_accepted`, `season_ending`, `season_ending_top`, `referral_coins`, `referral_coins_invitee`; new deep links `waysim://achievements`, `waysim://coins`, `waysim://friends`, `waysim://gifts/<id>`.
+  - **New errors:** `not_friends`, `friend_blocked`, `friend_limit`, `gift_unavailable` (409), `insufficient_coins` (402).
+  - **iOS payment rule removed:** `GET /v1/meta` → `payments.iosAppStoreOnly` is always `false` and there is no admin switch any more; iOS shows the same payment methods as Android. The field stays only so older builds keep working — new builds can ignore it.
 - **2026-11-05** — security review fixes. What the app must do:
   - **`POST /v1/devices`** has a new `signedIn: boolean` (this install is attached to an active account). The profile in `user` is returned **only** when the request carries that account's access token for this device (`Authorization: Bearer <accessToken>`); otherwise `user` is `null` — or, while the server keeps the transition switch on, an empty `{}` that carries no data. Decide «keep the session or not» by `signedIn` (not by `user == null`) and load the profile with `GET /v1/me`.
   - **App Check:** send `X-Firebase-AppCheck` on `POST /v1/devices`, `POST /v1/auth/otp/request`, `POST /v1/auth/otp/verify`, `POST /v1/auth/refresh`, `POST /v1/orders`, `POST /v1/esims/:id/topups` and `POST /v1/payments`. The server first only counts missing/invalid tokens; once it is switched to enforce, such requests get **`403 app_check_failed`** (do not treat it as a sign-out).
@@ -31,7 +47,7 @@ Contract between the Flutter app and the backend. Every change to an endpoint is
 
 |           | Base URL                       | Notes                                                                                                                                                                                        |
 | --------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Local dev | `http://localhost:3000`        | `cd backend && docker compose up -d && pnpm dev`; simulated supplier orders over the real eSIM Access catalog, fixed OTP `123456`, real NOWPayments payments (send real coins to finish one) |
+| Local dev | `http://localhost:3000`        | `cd backend && docker compose up -d && pnpm dev`; simulated supplier orders over the real eSIM Access catalog, fixed OTP `123456`, Stripe sandbox payments (test cards, e.g. `4242 4242 4242 4242`) |
 | Swagger   | `/docs` (`/docs/openapi.json`) | interactive reference of exactly these endpoints                                                                                                                                             |
 | Postman   | `docs/postman/`                | `waysim-client-api.postman_collection.json` + `waysim-local.postman_environment.json`: every endpoint in app order, tokens/ids captured automatically; regenerated by `pnpm postman:export`  |
 | Mailpit   | `http://localhost:8025`        | OTP e-mails in dev                                                                                                                                                                           |
@@ -74,11 +90,11 @@ Every error is `{ "code": "...", "message": "...", "details"?: {...}, "requestId
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
 | 400  | `otp_invalid`, `otp_expired`, `otp_cooldown`                                                                                                                       | OTP problems (`details.retryAfterSeconds` for cooldown) |
 | 401  | `unauthorized`, `token_expired`, `token_reused`, `session_revoked`                                                                                                 | sign-in required / refresh / reuse / signed out         |
-| 402  | `insufficient_balance`                                                                                                                                             | `details.needCents` = how much is missing               |
+| 402  | `insufficient_balance`, `insufficient_coins`                                                                                                                       | `details.needCents` = how much is missing               |
 | 403  | `forbidden`, `user_banned`, `guest_not_allowed`, `account_disabled`, `app_check_failed`                                                                                                |                                                         |
 | 404  | `not_found`                                                                                                                                                        |                                                         |
-| 409  | `conflict`, `in_progress`, `package_unavailable`, `price_changed` (`details.newPriceCents`), `esim_not_topupable`, `topup_limit_reached`, `topup_unavailable`, `topup_failed`                                 |                                                         |
-| 422  | `validation` (`details.fields[]`), `idempotency_mismatch`, `invite_code_invalid`, `payment_amount_out_of_range` (`details.minCents/maxCents`, per coin for crypto) |                                                         |
+| 409  | `conflict`, `in_progress`, `package_unavailable`, `price_changed` (`details.newPriceCents`), `esim_not_topupable`, `topup_limit_reached`, `topup_unavailable`, `topup_failed`, `not_friends`, `friend_blocked`, `friend_limit`, `gift_unavailable` |                                                         |
+| 422  | `validation` (`details.fields[]`), `idempotency_mismatch`, `invite_code_invalid`, `payment_amount_out_of_range` (`details.minCents/maxCents`: top-up limits or the card checkout minimum) |                                                         |
 | 426  | `app_update_required`                                                                                                                                              |                                                         |
 | 429  | `rate_limited`, `otp_too_many_attempts`, `otp_daily_limit` (`details.retryAfterSeconds`)                                                                                                                            |                                                         |
 | 503  | `maintenance`, `supplier_unavailable`, `payment_provider_unavailable`                                                                                              | retry later                                             |
@@ -104,69 +120,36 @@ Rate limits (per IP/token): OTP request 10 per 10 min, OTP verify 20 per 10 min,
 ### Buying an eSIM
 
 1. `GET /v1/catalog/locations/TR` → packages; `GET /v1/catalog/packages/:id` → details.
-2. `POST /v1/orders` `{ packageId, days? }` with `Idempotency-Key` → **202** `{ order: { status: "pending" }, pollAfterMs: 2000 }`. The price is debited from the balance immediately.
-3. Poll `GET /v1/orders/:id` every `pollAfterMs` (or wait for the `order_done` push). `status` becomes `done` (→ `esimId`) or `failed_refunded` (money is back, `failedReason` explains).
-4. `GET /v1/esims/:id` → `install` block: `lpaString` for a QR code, `smdpAddress` + `activationCode` for manual entry, `appleUniversalLink` for iOS 17.4+ one tap. Show `warnings` and `installBefore`.
-5. Package days start at the first connection abroad (`activationRule: "first_connection"`); status moves `not_installed → installed → active → used_up | expired` from supplier webhooks. `POST /v1/esims/:id/refresh` forces a sync (once per 10 min).
+2. Optional: `POST /v1/orders/quote` with the same body → the money/coins split, `levelStep` / `giftCoins` (what the order will earn) and the friend's `esimSupported` for the checkout screen.
+3. Pay from the balance: `POST /v1/orders` `{ packageId, days?, coins?, gift? | alsoGift? }` with `Idempotency-Key` → **202** `{ order: { status: "pending" }, pollAfterMs: 2000 }`. The price is debited from the balance immediately. Or pay by card: `POST /v1/payments { order: { …the same body… } }` (§3 **Card payments**), then continue with the order from `Payment.order.orderId`.
+4. Poll `GET /v1/orders/:id` every `pollAfterMs` (or wait for the `order_done` push). `status` becomes `done` (→ `esimId`) or `failed_refunded` (money is back, `failedReason` explains).
+5. `GET /v1/esims/:id` → `install` block: `lpaString` for a QR code, `smdpAddress` + `activationCode` for manual entry, `appleUniversalLink` for iOS 17.4+ one tap. Show `warnings` and `installBefore`.
+6. Package days start at the first connection abroad (`activationRule: "first_connection"`); status moves `not_installed → installed → active → used_up | expired` from supplier webhooks. `POST /v1/esims/:id/refresh` forces a sync (once per 10 min).
 
 ### Top-up
 
 `GET /v1/esims/:id/topups` → options (same `PackageCard` shape) or `reason` why none (`status`, `limit`, `not_supported`). `POST /v1/esims/:id/topups { packageId: <slug> }` with `Idempotency-Key` → **201** when applied synchronously, **202** `{ order.status: "processing" }` in the rare ambiguous case (poll `GET /v1/orders/:id`). Up to 9 top-ups per eSIM; `topup_failed` means the balance was refunded.
 
-### Balance top-up (crypto, NOWPayments)
+### Card payments (Stripe)
 
-Crypto is the only top-up method for now (`GET /v1/wallet` → `methods: [{ provider: "crypto", kind: "crypto" }]`). The app draws the payment screen itself — there is no page to open:
+Card payments go through Stripe's `PaymentSheet` (iOS `StripePaymentSheet`, Android `com.stripe:stripe-android`): cards, Apple Pay, Google Pay, Link and the customer's saved cards. `GET /v1/wallet` → `methods: [{ provider: "stripe", kind: "card" }]`; `GET /v1/meta` → `payments.stripe` = `{ publishableKey, merchantDisplayName, merchantCountryCode, mode, checkoutMinCents }` (`null` while card payments are switched off — hide card payment then). Set `StripeAPI.defaultPublishableKey` / `PaymentConfiguration.init` from `publishableKey`; `mode: "test"` means a sandbox: only Stripe's test cards work (e.g. `4242 4242 4242 4242`).
 
-1. **Amount** — the `$10 / $20 / $50 / $100 / other` sheet, limited by `wallet.limits` (`$1–$500`). Coming from a purchase that failed with `402 insufficient_balance`, prefill `details.needCents` (raised to the coin's `minCents` if needed) and return to the purchase once the payment is `credited`.
-2. **Coin and network** — `GET /v1/payments/crypto/currencies` → `coins[]` for the two dropdowns: «Монета» lists `coins[].coin` (USDT, BTC, …), «Сеть» lists that coin's `networks[].network` (TRC-20, BEP-20, TON, …). Each network is `{ code, coin, network, name, logoUrl, extraIdRequired, minCents, feeOnTop }` and its `code` is the `payCurrency` to send. Preselect the first coin and its first network (the admin's order). The flat `currencies[]` has the same items for a single "USDT · TRC-20" list. A coin whose `minCents` is above the chosen amount is disabled with "от $X" (the processor's minimum, never below `wallet.limits.minCents`; it moves with network fees: USDT TRC-20 ≈ $12, other stablecoins $1, BTC and other volatile coins ≈ $9). Put the cheap stablecoin networks (BEP-20, TON, Polygon) first for small amounts. Changing the coin or network after the payment was created means a new invoice: `POST /v1/payments` with the new `payCurrency` and a new `Idempotency-Key`, then show the new address and amount (the old one simply expires unpaid).
-3. **Create** — `POST /v1/payments { amountCents, provider: "crypto", payCurrency: code }` with `Idempotency-Key` → `Payment` with `crypto`:
-   - `payAmount` — the exact amount to send, as a decimal string (keep it a string, never round). It is a bit more than the USD amount: **the customer pays the processing and network fees**, the balance receives exactly `amountCents`.
-   - `feeCents` / `totalCents` — stablecoins only: the fee added on top and `amountCents + feeCents` (what `payAmount` is worth). Show it: "$3.00 + $0.04 fee = $3.04". `null` for other coins — their fee is built into the frozen rate.
-   - `payAddress` + QR of `qrValue`, `network`, `coin`; copy buttons for address and amount.
-   - `payExtraId` — memo / destination tag (XRP, XLM, TON-style coins): when not null show it prominently, the deposit is not found without it.
-   - `rateUsd` — fixed-rate coins: "Курс зафиксирован: 1 BTC = $80 000 (комиссия включена)". For stablecoins it is ≈ 1, show the fee line instead.
-   - `expiresAt` — countdown: 5–10 minutes for fixed-rate coins (the rate is frozen until then), 20 minutes for stablecoins. Warn: "Отправьте ровно N в сети X одной транзакцией".
-4. **Wait** — poll `GET /v1/payments/:id` every 5–10 s while the screen is open (the backend refreshes from NOWPayments itself, IPNs are not required). Steps: `pending` "Ожидаем оплату" → `confirming` "Платёж найден, подтверждается" (`crypto.txid`, `crypto.paidAmount`; NOWPayments reports no confirmation count, so show no "N из M") → `credited` "Зачислено" (+ `payment_credited` push, back to the purchase). The user may close the screen; `GET /v1/wallet` → `pendingPayment` lets you resume it.
-5. **Endings** — `expired`: the quote ran out with no money seen → offer "Создать новый счёт". `review_underpaid`, `review_overpaid`, `review_late` (money came after `expiresAt`): "Платёж на проверке — поддержка зачислит вручную", the balance is credited by an admin. `cancelled`: the processor failed.
+Two kinds of payment, one flow:
 
-Errors: `payment_amount_out_of_range` (422, `details.minCents` of that coin — show "Минимум для этой монеты $X"), `validation` with `fields: ["payCurrency"]` (coin no longer offered — reload the list), `payment_provider_unavailable` (503, retry later).
+- **Top-up** — `POST /v1/payments { amountCents }` (within `wallet.limits`, `$1–$500`) puts money on the balance. Coming from a purchase that failed with `402 insufficient_balance`, prefill `details.needCents` and return to the purchase once the payment is `credited`.
+- **Checkout** — `POST /v1/payments { order: { packageId, days?, expectedPriceCents, coins?, gift? | alsoGift? } }` pays an order directly. The card is charged the money part (`POST /v1/orders/quote` → `cashCents`, at least `checkoutMinCents`; when coins cover everything use `POST /v1/orders`). `amountCents` is left out.
 
-### Referral
+Steps:
 
-`GET /v1/referral` → the user's code, share link, rules text and stats. The inviter is paid (`$3` by default) **after the invited friend's first balance top-up** or, when the admin chooses so, after their first purchase of at least `minPurchaseCents`; never at registration. Show `rulesText` for the current condition. `GET /v1/referral/invitations` lists friends with masked e-mails and status.
+1. **Create** — `POST /v1/payments` with `Idempotency-Key` (new key per attempt) → **201** `Payment` with `stripe`: `{ publishableKey, paymentIntentClientSecret, customerId, customerSessionClientSecret, merchantDisplayName, merchantCountryCode, mode }`.
+2. **Sheet** — `PaymentSheet(paymentIntentClientSecret, configuration)` with `configuration.merchantDisplayName`, `customer = CustomerConfiguration(id: customerId, customerSessionClientSecret: …)` (saved cards, «Сохранить карту»), Apple Pay `merchantId` (the app's merchant identifier) + `merchantCountryCode`, Google Pay `countryCode = merchantCountryCode`, `currencyCode = "USD"`, `returnURL = "waysim://stripe-redirect"` (3-D Secure / bank apps return here). Present it.
+3. **Result** — `completed`: show "Оплата обрабатывается" and poll `GET /v1/payments/:id` every 2 s (the webhook usually lands within a second; the backend also asks Stripe itself) until `credited`. `canceled`: the payment stays open until `expiresAt` (30 min) — the user can open the sheet again with a replay of the same `POST` (same key → **200** with fresh `stripe` secrets). `failed`: the sheet shows the decline; let the user try another card in the same sheet.
+4. **Done** — top-up: `credited` "Зачислено" (+ `payment_credited` push). Checkout: `credited` and then `order.orderId` (usually in the same poll) → follow the order with `GET /v1/orders/:id` as after `POST /v1/orders`; `order.giftOrderId` is the friend's order of an `alsoGift` checkout. If `order.error` is set instead (the price changed, the package is gone, the coins were spent meanwhile …), the order was not placed and the money is on the balance — say so ("Деньги на балансе") and offer the checkout again (+ `payment_credited` push).
+5. **Other endings** — `confirming`: a slower method (bank debit) is still processing — keep polling, the app may be closed (`GET /v1/wallet` → `pendingPayment`). `expired`: nothing was paid within 30 minutes (the PaymentIntent is cancelled at Stripe) → start again. `review_late` / `review_underpaid` / `review_overpaid`: money arrived for a payment we had already closed — "Платёж на проверке, поддержка зачислит вручную". `refunded` / `disputed`: shown in the history.
 
-### Invite links
+`Payment.method` = `{ type, brand, last4, wallet }` once paid (e.g. `visa`, `4242`, `apple_pay`) for the history row. An admin can send money back to the card: the balance goes down by the amount (`LedgerEntry.kind: "card_refund"`) or, for an order refund, the money never reaches the balance; `Payment.refundedCents` shows what went back.
 
-Share `referral.link` = `https://waysim.co/r/<code>` (the code is the inviter's public id, `A001248`). The same invite arrives in the app in three ways — handle all of them the same:
-
-| how                                         | URL the app receives                                                     |
-| ------------------------------------------- | ------------------------------------------------------------------------ |
-| link tapped, app installed (Universal/App Link) | `https://waysim.co/r/<code>` (or `https://waysim.co/<locale>/r/<code>`) |
-| «Open in the Waysim app» on the invite page | `waysim://invite/<code>`                                                 |
-| Android, installed from the invite page     | Play Install Referrer: `invite_code=<code>` (read once on first launch) |
-
-On an invite: uppercase the code, check it with `GET /v1/referral/codes/:code`, keep it until sign-up and send it as `inviteCode` in `POST /v1/auth/otp/request` (prefill the invite field). Codes count for **new** accounts only — when the user is already signed in, just open the app (optionally say so). iOS has no install referrer: after installing from the App Store the user types the code (the page offers a copy button).
-
-App setup: iOS — Associated Domains `applinks:waysim.co`, URL scheme `waysim`; Android — `<intent-filter android:autoVerify="true">` for `https://waysim.co` with `pathPrefix="/r/"` and `pathPattern="/.*/r/.*"`, plus the `waysim` scheme with host `invite`. The site serves `/.well-known/apple-app-site-association` (`V793RH49BX.com.waysim.app`) and `/.well-known/assetlinks.json` (`com.waysim.app` + the SHA-256 of the Play app-signing key). Send any other key that signs builds you test (upload/debug keys) so they can be added; a build signed with an unlisted key opens the invite page in the browser instead.
-
-### Support chat (no sockets)
-
-`GET /v1/support/thread` when opening the chat (creates the thread; last 50 messages). While the screen is open poll `GET /v1/support/messages?after=<lastId>` every 5 s (`pollIntervalMs`). Send with `POST /v1/support/messages`; mark staff replies read with `POST /v1/support/read`. Replies also arrive as a `support_reply` push; `GET /v1/me` → `support.unread` shows the badge.
-
-### Push notifications (FCM)
-
-Register the token with `PUT /v1/devices/me/push-token` (and delete it on sign-out of push). Every message carries `data` (all strings):
-
-| field        | values                                                                                                                                                                                                                                          |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `type`       | `order_done`, `order_failed`, `topup_done`, `topup_failed`, `esim_status`, `esim_usage_low`, `esim_expiring_soon`, `support_reply`, `referral_bonus`, `payment_credited`, `wallet_adjusted`, `reward`, `broadcast`, `signed_out`                |
-| `deepLink`   | `waysim://home`, `waysim://how-it-works`, `waysim://esims`, `waysim://esims/<id>`, `waysim://orders/<id>`, `waysim://wallet`, `waysim://referral`, `waysim://support`, `waysim://country/TR`, `waysim://region/eu-42`, `waysim://packages/<id>` |
-| `deliveryId` | report taps with `POST /v1/notifications/opened`                                                                                                                                                                                                |
-| optional     | `esimId`, `orderId`, `paymentId`, `threadId`, `broadcastId`, `status`                                                                                                                                                                           |
-
-Android channels: `orders`, `esim`, `support`, `wallet`, `marketing`, `account` (`signed_out`: this device was signed out from another one — drop the user tokens). Titles/bodies are localized to the device language.
-
-### Account deletion
+Errors: `payment_amount_out_of_range` (422, `details.minCents/maxCents`: `wallet.limits` for a top-up, `checkoutMinCents` / `PAYMENT_MAX` for a checkout), `price_changed` (409, checkout: the price the user saw is not the current one — nothing is charged), `validation` (both `amountCents` and `order`, or coins cover the whole order: `fields: ["order.coins"]`), the `POST /v1/orders` errors for the `order` body (`not_friends`, `package_unavailable`, …), `payment_provider_unavailable` (503, retry later).
 
 `POST /v1/me/delete { confirm: true }` anonymises the account, forfeits the balance and signs out all devices (not-installed eSIMs are cancelled, installed ones keep working until they expire).
 
@@ -174,9 +157,9 @@ Android channels: `orders`, `esim`, `support`, `wallet`, `marketing`, `account` 
 
 ### GET /v1/meta
 
-Public. `{ minAppVersion, maintenance, supportedLocales: ["en","zh","ru","es","fr"], defaultLocale, contacts, supportEmail, payments: { iosAppStoreOnly }, legal: { terms, refund, acceptable_use, privacy, pre_purchase, esim_guide, in_app_texts }, legalDocuments: [{ key, slug, title, url }], serverTime }`. `legal` holds the public page URLs (`https://waysim.co/terms`, `…/refund`, `…/fair-use`, `…/privacy`, `…/pre-purchase`, `…/esim-guide`, `…/in-app-texts`); the in-app Settings → Legal section shows Terms of Service · Refund & Replacement Policy · Acceptable Use & Fair Use Policy · Privacy Policy; `legalDocuments` lists only the documents the admin has written, with titles in the request language (`?locale=` → `Accept-Language` → `en`) — show those in «Подробнее» and open `url` in the browser, or render the Markdown from `GET /v1/legal/:doc` in-app.
+Public. `{ minAppVersion, maintenance, supportedLocales: ["en","zh","ru","es","fr"], defaultLocale, contacts, supportEmail, payments: { iosAppStoreOnly, stripe }, legal: { terms, refund, acceptable_use, privacy, pre_purchase, esim_guide, in_app_texts }, legalDocuments: [{ key, slug, title, url }], serverTime }`. `legal` holds the public page URLs (`https://waysim.co/terms`, `…/refund`, `…/fair-use`, `…/privacy`, `…/pre-purchase`, `…/esim-guide`, `…/in-app-texts`); the in-app Settings → Legal section shows Terms of Service · Refund & Replacement Policy · Acceptable Use & Fair Use Policy · Privacy Policy; `legalDocuments` lists only the documents the admin has written, with titles in the request language (`?locale=` → `Accept-Language` → `en`) — show those in «Подробнее» and open `url` in the browser, or render the Markdown from `GET /v1/legal/:doc` in-app.
 
-`payments.iosAppStoreOnly` (boolean): `true` → on iOS show App Store purchases only and hide crypto and any other payment method; `false` → all methods. Android ignores it.
+`payments.stripe` = `{ publishableKey, merchantDisplayName, merchantCountryCode, mode: "test" | "live", checkoutMinCents }` or `null` while card payments are off (§3 **Card payments**). `payments.iosAppStoreOnly` is always `false` (the rule was removed 2026-12-22; kept for older builds): every platform shows all payment methods.
 
 `contacts` = `{ website, email, telegram, instagram, youtube }`, each **ContactLink** `{ label, url }` or `null` when the admin left it empty (website and e-mail are always set):
 
@@ -222,17 +205,18 @@ Public. Registers or refreshes the install (idempotent by `installId`).
   "locale": "ru-RU",
   "timezone": "Asia/Ashgabat",
   "isEmulator": false,
-  "isRooted": false
+  "isRooted": false,
+  "esimSupported": true
 }
 ```
 
 → `{ "device": Device, "deviceToken": "<jwt 30d>", "signedIn": true, "user": Me | {} | null }`.
 
-`signedIn` — this install is attached to an active account. `user` is the full `Me` only when the request carries that account's access token issued for this device (`Authorization: Bearer <accessToken>`, an expired one does not count); otherwise `null` (while the server's transition switch `DEVICES_LEGACY_USER_STUB` is on, a signed-in device gets an empty `{}` instead, for older app builds). Send `X-Firebase-AppCheck`.
+`signedIn` — this install is attached to an active account. `user` is the full `Me` only when the request carries that account's access token issued for this device (`Authorization: Bearer <accessToken>`, an expired one does not count); otherwise `null` (while the server's transition switch `DEVICES_LEGACY_USER_STUB` is on, a signed-in device gets an empty `{}` instead, for older app builds). Send `X-Firebase-AppCheck`. `esimSupported` (optional) — whether this phone supports eSIM (iOS: `CTCellularPlanProvisioning.supportsCellularPlan`, Android: `EuiccManager.isEnabled`); friends see it before buying a gift. Leave it out when unknown — a stored value is kept.
 
 ### PUT /v1/devices/me
 
-Device. Updates `locale`, `appVersion`, `osVersion`, `model`, `timezone` → `Device`.
+Device. Updates `locale`, `appVersion`, `osVersion`, `model`, `timezone`, `esimSupported` → `Device`.
 
 ### PUT /v1/devices/me/push-token
 
@@ -273,6 +257,14 @@ User. → `Device[]` of all signed-in devices (`current: true` marks this one).
 ### DELETE /v1/me/devices/:id
 
 User. Signs out another device → `204` (`409 conflict` for this device — use logout). Its access token is refused from the next request on (`401 session_revoked`), its refresh token is dead, it gets a `signed_out` push and stays registered as a guest device.
+
+### POST /v1/me/avatar
+
+User. `multipart/form-data` with `file` — PNG, JPEG or WebP, up to 2 MB, at least 64×64 px (crop to a square in the app; 10 uploads per hour) → `Me` with the new `avatarUrl`. The photo is visible to friends and to people who search the user's id. `422 validation` for another format, size or a broken image.
+
+### DELETE /v1/me/avatar
+
+User. → `Me` (`avatarUrl: null`; show the initial on a colored circle).
 
 ### POST /v1/me/delete
 
@@ -336,13 +328,38 @@ Device. `TR` or `eu-42` → `{ "location": { code, kind, name, countriesCount, c
 
 Device. By id or slug (`TR_1_7`) → `PackageDetail`.
 
+### POST /v1/orders/quote
+
+User. Same body as `POST /v1/orders` (no `Idempotency-Key`, nothing is charged) →
+
+```json
+{
+  "amountCents": 2000,
+  "amountFormatted": "$20.00",
+  "coinsSpent": 10,
+  "coinsCents": 300,
+  "cashCents": 1700,
+  "cashFormatted": "$17.00",
+  "coinBalance": 12,
+  "balanceCents": 2500,
+  "enoughBalance": true,
+  "coinsCoverAll": false,
+  "items": [
+    { "kind": "purchase", "amountCents": 1000, "coinsSpent": 10, "coinsCents": 300, "cashCents": 700, "to": null, "esimSupported": null, "levelStep": false, "giftCoins": 0, "tooCheap": false },
+    { "kind": "gift", "amountCents": 1000, "coinsSpent": 0, "coinsCents": 0, "cashCents": 1000, "to": Person, "esimSupported": true, "levelStep": true, "giftCoins": 2, "tooCheap": false }
+  ]
+}
+```
+
+`coins` asks for up to that many coins; the answer is what will really be used (never more than the balance or the price). `levelStep` / `giftCoins` — what the item earns once installed (both off when it is paid with coins); `tooCheap` — below `rules.levelMinCents`, «не засчитывается в уровень». `esimSupported: false` for a gift → warn before paying. Errors as in `POST /v1/orders` (`not_friends`, `validation` with `fields: ["coins"]` while the program is off).
+
 ### POST /v1/orders
 
-User + `Idempotency-Key` + `X-Firebase-AppCheck`. `{ "packageId": "<id|slug>", "days"?: 7, "expectedPriceCents"?: 349 }` (`days` required for per-day plans, 1–30; `expectedPriceCents` = the total the user saw, `days` included) → **202** `{ "order": Order, "pollAfterMs": 2000 }`; replay of the same key → **200**. Errors: `price_changed` (409, `details: { expectedPriceCents, newPriceCents }`, nothing charged), `insufficient_balance` (402, `details.needCents`), `package_unavailable` (409), `validation`.
+User + `Idempotency-Key` + `X-Firebase-AppCheck`. `{ "packageId": "<id|slug>", "days"?: 7, "expectedPriceCents"?: 349, "coins"?: 10, "gift"?: { "to": "A001249", "wrap"?: "blue", "message"?: "Хорошей поездки!" }, "alsoGift"?: { … } }` (`days` required for per-day plans, 1–30; `expectedPriceCents` = the total the user saw, `days` and both eSIMs of `alsoGift` included, before coins; `coins` — Way Coin to spend, the rest is taken from the balance; `gift` — the eSIM is for this friend; `alsoGift` — one for me and one for the friend, one payment; `wrap` is `[a-z0-9_-]{1,32}`, `message` ≤ 140 chars) → **202** `{ "order": Order, "giftOrder": Order | null, "pollAfterMs": 2000 }` (`giftOrder` = the friend's order of an `alsoGift`); replay of the same key → **200**. Errors: `price_changed` (409, `details: { expectedPriceCents, newPriceCents }`, nothing charged), `insufficient_balance` (402, `details.needCents`), `package_unavailable` (409), `not_friends` (409, the gift receiver is not an accepted friend), `validation`.
 
 ### GET /v1/orders
 
-User. `?cursor&limit&kind=all|purchase|topup|grant` → `Page<Order>` newest first.
+User. `?cursor&limit&kind=all|purchase|topup|grant|gift` → `Page<Order>` newest first (gifts I bought included).
 
 ### GET /v1/orders/:id
 
@@ -370,139 +387,47 @@ User + `Idempotency-Key` + `X-Firebase-AppCheck`. `{ "packageId": "TR_3_15", "ex
 
 ### GET /v1/wallet
 
-User. `{ balanceCents, balanceFormatted, limits: { minCents: 100, maxCents: 50000 }, methods: [ { provider, kind, title, enabled } ], pendingPayment: { id, provider, status, amountCents, amountFormatted, checkoutUrl, expiresAt } | null }` — `pendingPayment` is the latest `pending` top-up still before `expiresAt`, or a `confirming` one; open it with `GET /v1/payments/:id`.
+User. `{ balanceCents, balanceFormatted, limits: { minCents: 100, maxCents: 50000 }, methods: [ { provider, kind, title, enabled } ], pendingPayment: { id, provider, status, amountCents, amountFormatted, checkoutUrl, expiresAt } | null }` — `pendingPayment` is the latest `pending` card payment still before `expiresAt`, or a `confirming` one; open it with `GET /v1/payments/:id`.
 
 ### GET /v1/wallet/ledger
 
-User. `?cursor&limit` → `Page<LedgerEntry>` (`kind`: purchase, topup, referral_bonus, refund, adjustment, reward, grant; `amountFormatted` is signed).
+User. `?cursor&limit` → `Page<LedgerEntry>` (`kind`: purchase, topup, referral_bonus, refund, adjustment, reward, grant, card_refund; `amountFormatted` is signed).
 
 ### GET /v1/payments/methods
 
 User. → `PaymentMethod[]` (same as `wallet.methods`).
 
-### GET /v1/payments/crypto/currencies
-
-User. → `{ currencies: [CryptoCoin], coins: [{ coin, name, logoUrl, networks: [CryptoCoin] }], feePaidByUser: true }` where `CryptoCoin` = `{ code, coin, network, name, logoUrl, extraIdRequired, minCents, feeOnTop }` — coin + network pairs chosen in the admin and enabled at NOWPayments, in display order; `coins` groups them by coin for the coin → network pickers. `feeOnTop`: the fee is added on top of the amount (`crypto.feeCents`, stablecoins), otherwise it is inside the frozen rate. `minCents` is the smallest top-up for that coin — the processor's minimum, never below `wallet.limits.minCents` (null if unknown). `503 payment_provider_unavailable` when NOWPayments cannot be reached.
-
-```json
-{
-  "currencies": [
-    {
-      "code": "usdtbsc",
-      "coin": "USDT",
-      "network": "BEP-20",
-      "name": "Tether USD (BSC)",
-      "logoUrl": "https://nowpayments.io/images/coins/usdtbsc.svg",
-      "extraIdRequired": false,
-      "minCents": 100,
-      "feeOnTop": true
-    },
-    {
-      "code": "usdttrc20",
-      "coin": "USDT",
-      "network": "TRC-20",
-      "name": "Tether USD (Tron)",
-      "logoUrl": "https://nowpayments.io/images/coins/usdttrc20.svg",
-      "extraIdRequired": false,
-      "minCents": 1194,
-      "feeOnTop": true
-    },
-    {
-      "code": "btc",
-      "coin": "BTC",
-      "network": "Bitcoin",
-      "name": "Bitcoin",
-      "logoUrl": "https://nowpayments.io/images/coins/btc.svg",
-      "extraIdRequired": false,
-      "minCents": 940,
-      "feeOnTop": false
-    }
-  ],
-  "coins": [
-    {
-      "coin": "USDT",
-      "name": "Tether USD",
-      "logoUrl": "https://nowpayments.io/images/coins/usdtbsc.svg",
-      "networks": [
-        {
-          "code": "usdtbsc",
-          "coin": "USDT",
-          "network": "BEP-20",
-          "name": "Tether USD (BSC)",
-          "logoUrl": "https://nowpayments.io/images/coins/usdtbsc.svg",
-          "extraIdRequired": false,
-          "minCents": 100,
-          "feeOnTop": true
-        },
-        {
-          "code": "usdttrc20",
-          "coin": "USDT",
-          "network": "TRC-20",
-          "name": "Tether USD (Tron)",
-          "logoUrl": "https://nowpayments.io/images/coins/usdttrc20.svg",
-          "extraIdRequired": false,
-          "minCents": 1194,
-          "feeOnTop": true
-        }
-      ]
-    },
-    {
-      "coin": "BTC",
-      "name": "Bitcoin",
-      "logoUrl": "https://nowpayments.io/images/coins/btc.svg",
-      "networks": [
-        {
-          "code": "btc",
-          "coin": "BTC",
-          "network": "Bitcoin",
-          "name": "Bitcoin",
-          "logoUrl": "https://nowpayments.io/images/coins/btc.svg",
-          "extraIdRequired": false,
-          "minCents": 940,
-          "feeOnTop": false
-        }
-      ]
-    }
-  ],
-  "feePaidByUser": true
-}
-```
-
 ### POST /v1/payments
 
-User + `Idempotency-Key` + `X-Firebase-AppCheck`. `{ "amountCents": 300, "provider": "crypto", "payCurrency": "usdtbsc" }` → **201** `Payment` (a replay with the same key → **200**). `provider` defaults to the first method (`crypto`); `payCurrency` is required for crypto. Errors: `payment_amount_out_of_range` (422, `details.minCents` — global limits or the coin's minimum), `validation` (`fields: ["payCurrency"]`), `payment_provider_unavailable` (503).
+User + `Idempotency-Key` + `X-Firebase-AppCheck`. A top-up `{ "amountCents": 2000 }` or a checkout `{ "order": { "packageId": "TR_3_30", "expectedPriceCents": 1000, "coins"?: 0, "gift"?: { … } | "alsoGift"?: { … } } }` (`provider` defaults to `stripe`, the only method) → **201** `Payment` with `stripe` (a replay with the same key → **200**, with fresh `stripe` secrets while the payment is still open). Errors: `payment_amount_out_of_range` (422, `details.minCents/maxCents`), `price_changed` (409), `validation`, the `POST /v1/orders` errors for `order`, `payment_provider_unavailable` (503).
 
 ```json
 {
   "id": "01a125bb-c253-7672-be0a-bd2fcb9113e1",
   "publicNo": 58012,
-  "provider": "crypto",
+  "provider": "stripe",
+  "purpose": "order",
   "status": "pending",
-  "amountCents": 300,
-  "amountFormatted": "$3.00",
+  "amountCents": 1000,
+  "amountFormatted": "$10.00",
   "creditedCents": null,
   "checkoutUrl": null,
   "returnUrl": "waysim://payment/01a125bb-c253-7672-be0a-bd2fcb9113e1",
-  "crypto": {
-    "payCurrency": "usdtbsc",
-    "coin": "USDT",
-    "network": "BEP-20",
-    "payAddress": "0x5a566596a88488C168C031E9c25D0A79d69Ce989",
-    "payExtraId": null,
-    "payAmount": "3.04",
-    "paidAmount": null,
-    "rateUsd": "1",
-    "qrValue": "0x5a566596a88488C168C031E9c25D0A79d69Ce989",
-    "providerStatus": "waiting",
-    "txid": null,
-    "explorerUrl": null,
-    "feePaidByUser": true,
-    "feeCents": 4,
-    "totalCents": 304
+  "stripe": {
+    "publishableKey": "pk_test_…",
+    "paymentIntentClientSecret": "pi_3Q…_secret_…",
+    "customerId": "cus_R…",
+    "customerSessionClientSecret": "cuss_secret_…",
+    "merchantDisplayName": "Waysim",
+    "merchantCountryCode": "US",
+    "mode": "test"
   },
-  "expiresAt": "2026-10-10T12:04:40.494Z",
+  "method": null,
+  "order": { "orderId": null, "giftOrderId": null, "error": null },
+  "refundedCents": 0,
+  "expiresAt": "2026-12-22T12:30:40.494Z",
   "creditedAt": null,
-  "createdAt": "2026-10-10T11:44:40.120Z"
+  "createdAt": "2026-12-22T12:00:40.120Z"
 }
 ```
 
@@ -512,19 +437,107 @@ User. `?cursor` → `Page<Payment>`.
 
 ### GET /v1/payments/:id
 
-User. `:id` = uuid or payment number (`publicNo`) → `Payment` (`status`: pending, confirming, credited, review_underpaid, review_overpaid, review_late, expired, cancelled, refunded, disputed; `checkoutUrl` is `null` once finished). For an open crypto payment the backend pulls NOWPayments first (at most every 10 s), so poll this while the payment screen is visible.
+User. `:id` = uuid or payment number (`publicNo`) → `Payment` (`status`: pending, confirming, credited, review_underpaid, review_overpaid, review_late, expired, cancelled, refunded, disputed; `checkoutUrl` is `null` once finished). For an open payment the backend asks Stripe first (at most every 10 s), and a paid checkout whose order is not placed yet gets it placed, so poll this after the sheet. `stripe` is always `null` here.
 
 ### GET /v1/referral
 
-User. → `{ code, link, enabled, bonusCents, bonusFormatted, accrual: "after_first_topup" | "after_first_purchase", minPurchaseCents, minPurchaseFormatted, rulesText, stats: { invited, pending, credited, earnedCents, earnedFormatted } }`.
+User. → `{ code, link, enabled, bonusCents, bonusFormatted, accrual: "after_first_topup" | "after_first_purchase", minPurchaseCents, minPurchaseFormatted, rulesText, reward: "coins" | "cash", coins: { inviter, invitee, minPurchaseCents, perYear } | null, stats: { invited, pending, credited, earnedCents, earnedFormatted, earnedCoins } }`. `reward: "coins"` while Way Coin is on (§3 **Referral**).
 
 ### GET /v1/referral/invitations
 
-User. `?cursor` → `Page<{ id, email (masked), status: pending|credited|rejected, bonusCents, registeredAt, creditedAt }>`.
+User. `?cursor` → `Page<{ id, email (masked), status: pending|credited|rejected, nickname, avatarUrl, hasEsim, coins, bonusCents, registeredAt, creditedAt }>` — `hasEsim` «Первая eSIM есть» (installed an eSIM of their own), `coins` I got for this friend.
 
 ### GET /v1/referral/codes/:code
 
 Device. → `{ "valid": true, "code": "A001248" }` — validate before requesting the OTP.
+
+### GET /v1/rewards
+
+User. → `RewardsSummary` — everything for the «Достижения» screen:
+
+```json
+{
+  "enabled": true,
+  "coins": { "balance": 7, "valueCents": 210, "valueFormatted": "$2.10" },
+  "level": { "level": 3, "name": "Путешественник", "count": 4, "next": 4, "nextName": "Штурман", "nextNeed": 7, "left": 3, "top": false },
+  "season": { "startedAt": "2026-03-14T09:12:40.000Z", "endsAt": "2027-03-14T09:12:40.000Z", "daysLeft": 82 },
+  "levels": [{ "level": 2, "name": "Турист", "need": 2, "coins": 1, "reached": true, "reachedAt": "2026-05-01T10:00:00.000Z" }],
+  "rules": { "coinCents": 30, "levelMinCents": 500, "giftCoins": 2, "giftMinCents": 1000, "refInviterCoins": 3, "refInviteeCoins": 2, "refMinCents": 1000, "refPerYear": 10, "countryCoins": 2, "countryMinCents": 500, "coinOrderEarns": false },
+  "tickets": { "count": 5, "latest": [Ticket] },
+  "invitation": { "by": Person, "status": "credited", "coins": 2, "minCents": 1000 },
+  "unseenEvents": 1
+}
+```
+
+`levels` = levels 1…10 (level 1 needs 0 and gives nothing). `invitation` is set when this user came with an invite code.
+
+### GET /v1/rewards/tickets
+
+User. `?cursor&limit` (≤ 100) → `{ items: Ticket[], nextCursor, stats: { trips, daysOnline, dataBytes, unlimited } }` newest first; `daysOnline` = the sum of the packages' days, `unlimited` = tickets of unlimited plans (not in `dataBytes`).
+
+### GET /v1/rewards/coins
+
+User. `?cursor&limit` (≤ 100) → `Page<CoinEntry>` newest first.
+
+### GET /v1/rewards/events
+
+User. → `RewardEvent[]` not yet acknowledged, oldest first (at most 20; acknowledge them to get the next ones).
+
+### POST /v1/rewards/events/ack
+
+User. `{ "ids": ["…"] }` (≤ 50) → `{ "acknowledged": 1 }`.
+
+### GET /v1/friends
+
+User. → `{ friends: Friend[], incoming: FriendCard[], outgoing: FriendCard[] }` — friends by nickname, requests newest first.
+
+### GET /v1/friends/search
+
+User. `?id=A001249` (exact, any case; 20 per minute) → `Person + { relation: none|outgoing|incoming|friends|self }`; `404` for unknown, inactive or blocked ids.
+
+### POST /v1/friends/requests
+
+User. `{ "id": "A001249" }` (30 per hour) → `Person + relation` (`outgoing`, or `friends` when they had asked you). Errors: `404`, `friend_limit` (409, 500 friends / 50 open requests), `friend_blocked` (409).
+
+### POST /v1/friends/requests/:id/accept
+
+User. `:id` = the requester's public id → `Person + { relation: "friends" }`.
+
+### POST /v1/friends/requests/:id/decline
+
+User. Declines a request to me or cancels mine → `204`.
+
+### GET /v1/friends/blocked
+
+User. → `Person[]` I blocked.
+
+### GET /v1/friends/:id
+
+User. → `FriendProfile` = `Friend + { gifts: Gift[] }` (gifts between you, newest first). `404` unless you are friends.
+
+### DELETE /v1/friends/:id
+
+User. Removes the friend (or a request either way) → `204`.
+
+### POST /v1/friends/:id/block
+
+User. → `204`. Removes the friendship and any request; neither can find or ask the other.
+
+### DELETE /v1/friends/:id/block
+
+User. → `204`.
+
+### GET /v1/gifts
+
+User. `?box=sent|received|all&cursor&limit` → `Page<Gift>` newest first. A received gift shows up once its eSIM is ready (`pending`) and stays when installed.
+
+### GET /v1/gifts/:id
+
+User. → `Gift`.
+
+### POST /v1/gifts/:id/open
+
+User (receiver). Marks the box opened (`openedAt`) → `Gift`. Idempotent.
 
 ### GET /v1/support/thread
 
@@ -548,9 +561,9 @@ Device. `{ "deliveryId"?: "…", "broadcastId"?: "…" }` → `{ "ok": true }` �
 
 ## 5. Data types
 
-**Me** `{ id: "A001248", email, name, status: active|guest|banned, balanceCents, balanceFormatted, locale, notifications: { esim, marketing, support }, support: { unread }, referral: { code, link }, createdAt }`
+**Me** `{ id: "A001248", email, name, avatarUrl | null, status: active|guest|banned, balanceCents, balanceFormatted, locale, notifications: { esim, marketing, support }, support: { unread }, referral: { code, link }, rewards: { enabled, level, levelName, coinBalance }, createdAt }`
 
-**Device** `{ id, platform, model, osVersion, appVersion, locale, lastSeenAt, current, hasPushToken }`
+**Device** `{ id, platform, model, osVersion, appVersion, locale, lastSeenAt, current, hasPushToken, esimSupported | null }`
 
 **HomeLocation** `{ code, name, fromCents, fromFormatted, packagesCount, countriesCount? }`
 
@@ -560,33 +573,48 @@ Device. `{ "deliveryId"?: "…", "broadcastId"?: "…" }` → `{ "ok": true }` �
 
 **PackageDetail** = PackageCard + `{ details (localized text), coverage: [{ code, name }], network, speed, hotspot, activationRule: first_connection|install, installWithinDays, requiresIdentity, topUpAllowed, perDayOptions: { minDays, maxDays } | null }`
 
-**Order** `{ id, publicNo, kind: purchase|topup|grant, status: pending|processing|done|failed_refunded, title, slug, amountCents, amountFormatted, esimId | null, failedReason | null, createdAt, doneAt }`
+**Order** `{ id, publicNo, kind: purchase|topup|grant|gift, status: pending|processing|done|failed_refunded|refunded, title, slug, amountCents, amountFormatted, coinsSpent, coinsCents, cashCents, cashFormatted, esimId | null, gift: { to: Person | null, wrap, message, status } | null, failedReason | null, createdAt, doneAt }` — `amountCents` is the price, `cashCents` the part taken from the balance (`amountCents − coinsCents`); a `gift` order never has an `esimId` (the eSIM is the friend's).
 
-**EsimCard** `{ id, title, status, usage: { usedBytes, totalBytes | null, remainingBytes | null, updatedAt }, daysLeft | null, expiresAt | null, installBefore | null, activationRule, deviceLabel | null, lastSyncedAt, package: { id, slug, directionKind, locationCode }, createdAt }`
+**EsimCard** `{ id, title, status, usage: { usedBytes, totalBytes | null, remainingBytes | null, updatedAt }, daysLeft | null, expiresAt | null, installBefore | null, activationRule, deviceLabel | null, lastSyncedAt, package: { id, slug, directionKind, locationCode }, gift: { id, from: Person | null, wrap, message, openedAt } | null, createdAt }` — `gift`: a friend bought it for you («Подарок от …»).
 
 **EsimDetail** = EsimCard + `{ install: { iccid, smdpAddress, activationCode, lpaString, qrCodeUrl, appleUniversalLink }, device: { eid, installedAt }, topup: { allowed, count, max: 9 }, warnings: ["keep_installed", "install_same_device", "disable_home_roaming"], orders: Order[], refreshThrottled? }`
 
 **LedgerEntry** `{ id, kind, amountCents, amountFormatted, balanceAfterCents, title, note, refType, refId, createdAt }`
 
-**Payment** `{ id, publicNo, provider, status, amountCents, amountFormatted, creditedCents, checkoutUrl | null, returnUrl, crypto: CryptoPayment | null, expiresAt, creditedAt, createdAt }`
+**Payment** `{ id, publicNo, provider: "stripe", purpose: "topup" | "order", status, amountCents, amountFormatted, creditedCents, checkoutUrl | null, returnUrl, stripe: StripeSheet | null, method: { type, brand, last4, wallet } | null, order: { orderId, giftOrderId, error: { code, message } | null } | null, refundedCents, expiresAt, creditedAt, createdAt }` — `amountCents` is what the card is charged; `order` only for `purpose: "order"`.
 
-**CryptoPayment** `{ payCurrency, coin, network, payAddress, payExtraId | null, payAmount, paidAmount | null, rateUsd | null, qrValue, providerStatus | null, txid | null, explorerUrl | null, feePaidByUser, feeCents | null, totalCents | null }` — amounts are decimal strings; `feeCents`/`totalCents` are set for stablecoins (fee added on top of `amountCents`); `providerStatus` is NOWPayments' own (`waiting`, `confirming`, `confirmed`, `sending`, `partially_paid`, `finished`, `failed`, `expired`), show `status` to the user.
+**StripeSheet** `{ publishableKey, paymentIntentClientSecret, customerId, customerSessionClientSecret, merchantDisplayName, merchantCountryCode, mode }` — everything `PaymentSheet` needs; only in the `POST /v1/payments` answer, never stored.
 
 **SupportMessage** `{ id, sender: user|staff, staffName | null, text, createdAt }`
+
+**Person** `{ id: "A001249", nickname, initial, avatarUrl | null, level }` — another user as friends see them (`nickname` = name or the public id; never the e-mail).
+
+**FriendCard** = Person + `{ since }`; **Friend** = FriendCard + `{ esimSupported: boolean | null }`.
+
+**Ticket** `{ id, esimId, title, coverage: { kind: country|region, code, name, countriesCount }, dataBytes | null, days | null, installedAt, giftFrom: Person | null }`
+
+**CoinEntry** `{ id, kind, coins (signed), balanceAfter, title, friend: Person | null, level | null, countryCode | null, orderId | null, createdAt }`
+
+**RewardEvent** `{ id, type, createdAt, … }` — `level_up { level, levelName, coins, count, coinBalance }`, `ticket_new { ticket, countryCoins }`, `gift_received { giftId, friend }`, `gift_installed { giftId, friend, coins, coinBalance }`, `season_reset { previousLevel, previousLevelName, previousCount, tickets, coinBalance }`.
+
+**Gift** `{ id, direction: sent|received, status: pending|installed|failed|refunded, friend: Person | null, title, wrap, message, amountCents | null (sender only), coinsAwarded, esimId | null, openedAt, installedAt, createdAt }`
 
 ## 6. Enums
 
 - eSIM status: `not_installed`, `installed`, `active`, `used_up`, `expired`, `suspended`, `cancelled`, `revoked`, `failed`
-- Order status: `pending`, `processing`, `done`, `failed_refunded`; `failedReason`: `supplier_balance`, `price_mismatch`, `allocation_timeout`, `max_attempts`, `package_missing`, `supplier_<code>`, `topup_*`
+- Order kind: `purchase`, `topup`, `grant`, `gift`
+- Order status: `pending`, `processing`, `done`, `failed_refunded`, `refunded` (an admin refund of a done order: the money is back on the balance, the coins paid are back as coins); `failedReason`: `supplier_balance`, `price_mismatch`, `allocation_timeout`, `max_attempts`, `package_missing`, `supplier_<code>`, `topup_*`
 - Payment status: `pending`, `confirming`, `credited`, `review_underpaid`, `review_overpaid`, `review_late`, `expired`, `cancelled`, `refunded`, `disputed`
 - Referral status: `pending`, `credited`, `rejected`
+- Coin entry kind: `level`, `gift`, `referral_inviter`, `referral_invitee`, `country`, `spend` (paid for an order), `spend_return` (a failed or refunded order gave them back), `clawback` (a reward taken back after a refund), `refund_cover`, `adjustment` (by support)
+- Gift status: `pending` (waiting to be installed), `installed`, `failed`, `refunded`
 - Content locales: `en`, `zh`, `ru`, `es`, `fr`
 
 ## 7. Dev & testing aids (`DEV_ENDPOINTS_ENABLED=true` only)
 
 - OTP is always `123456` in dev (`OTP_DEV_FIXED_CODE`); e-mails land in Mailpit.
 - Postman: import `docs/postman/waysim-client-api.postman_collection.json` and the `waysim-local` environment (see `docs/postman/README.md`); the Collection Runner can replay the whole flow (device → OTP → catalog → top-up → order → eSIM → support).
-- There is no way to add balance without paying: top up with crypto, or an admin adjusts the balance in the dashboard (user card → «Баланс», audited).
+- There is no way to add balance without paying: top up by card (Stripe test cards in a sandbox), or an admin adjusts the balance in the dashboard (user card → «Баланс», audited).
 - `POST /v1/dev/fake-supplier/esims/:tranNo/state { esimStatus?, smdpStatus?, orderUsage?, eid? }` — simulate the supplier (`IN_USE` + `ENABLED` activates the eSIM; `orderUsage` emits a usage update).
 - `POST /v1/dev/catalog/sync`, `POST /v1/dev/packages/publish { slugs }` — pull the catalog from the eSIM Access API into the database and publish products by slug.
 - Fake supplier: orders allocate after ~3 s; slugs listed in `FAKE_SUPPLIER_FAIL_SLUGS` fail (refund), `FAKE_SUPPLIER_TIMEOUT_SLUGS` never allocate (refund after the deadline).

@@ -18,6 +18,7 @@ Future<List<Map<String, dynamic>>> apiPages(
   ApiClient api,
   String path, {
   Map<String, dynamic>? query,
+  void Function(Map<String, dynamic> page)? onPage,
 }) async {
   final items = <Map<String, dynamic>>[];
   final seen = <String>{};
@@ -26,6 +27,7 @@ Future<List<Map<String, dynamic>>> apiPages(
     final page = asMap(
       await api.get(path, queryParameters: {...?query, 'cursor': cursor}),
     );
+    onPage?.call(page);
     items.addAll(page.listOf('items'));
     cursor = page.strOrNull('nextCursor');
     if (cursor != null && !seen.add(cursor)) {

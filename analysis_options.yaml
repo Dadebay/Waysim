@@ -10,6 +10,9 @@ analyzer:
     - ios/**
   errors:
     invalid_annotation_target: ignore
+    # shortcut: Flutter 3.47+ deprecates package:flutter/material.dart itself;
+    # remove this when the app moves to package:material_ui.
+    deprecated_member_use: ignore
 
 linter:
   rules:

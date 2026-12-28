@@ -40,9 +40,8 @@ void main() {
 
   setUp(() async {
     await setUpTestDependencies();
-    getIt
-      ..unregister<CatalogRepository>()
-      ..registerSingleton<CatalogRepository>(_DailyCatalog());
+    await getIt.unregister<CatalogRepository>();
+    getIt.registerSingleton<CatalogRepository>(_DailyCatalog());
     await getIt<CatalogCubit>().load();
   });
 

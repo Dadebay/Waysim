@@ -19,6 +19,11 @@ class ErrorView extends StatelessWidget {
     return EmptyState(
       icon: failure is NetworkFailure ? AppIcons.offline : AppIcons.error,
       title: failure.localize(l10n),
+      // Support finds the request in the server log by this id.
+      footnote: switch (failure.requestId) {
+        final id? => 'ID: $id',
+        null => null,
+      },
       actions: [
         AppButton(
           label: l10n.actionRetry,

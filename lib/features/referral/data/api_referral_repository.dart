@@ -35,10 +35,24 @@ class ApiReferralRepository implements ReferralRepository {
               _ => InviteStatus.pending,
             },
             reward: Money(i.intVal('bonusCents')),
+            nickname: i.strOrNull('nickname'),
+            avatarUrl: i.strOrNull('avatarUrl'),
+            hasEsim: i.boolVal('hasEsim'),
+            coins: i.intVal('coins'),
           ),
         )
         .toList();
+    final coins = j.str('reward') == 'coins' ? j.mapOrNull('coins') : null;
     return ReferralInfo(
+      coins: coins == null
+          ? null
+          : ReferralCoins(
+              inviter: coins.intVal('inviter'),
+              invitee: coins.intVal('invitee'),
+              minPurchase: Money(coins.intVal('minPurchaseCents')),
+              perYear: coins.intVal('perYear'),
+              earned: stats.intVal('earnedCoins'),
+            ),
       code: j.str('code'),
       link: Uri.parse(j.str('link')),
       reward: Money(j.intVal('bonusCents')),
@@ -74,7 +88,7 @@ class ApiReferralRepository implements ReferralRepository {
               'registeredAt=${field(i, 'registeredAt')} '
               'extra=${{
                 for (final e in i.entries)
-                  if (!const {'email', 'status', 'bonusCents', 'registeredAt'}.contains(e.key)) e.key: e.value,
+                  if (!const {'email', 'status', 'bonusCents', 'registeredAt', 'nickname', 'avatarUrl'}.contains(e.key)) e.key: e.value,
               }}',
         if (items.isEmpty)
           'no invitations yet: the invited user has not registered with this '

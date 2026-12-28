@@ -11,7 +11,6 @@ import '../../../../core/di/injector.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/extensions/context_extensions.dart';
 import '../../../../core/utils/formatters/labels.dart';
-import '../../../../core/utils/formatters/money.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/error_view.dart';
@@ -124,69 +123,29 @@ class _PaymentDetails extends StatelessWidget {
   final Future<void> Function() refresh;
 
   String _status(AppLocalizations l10n) => switch (session.status) {
-    TopUpStatus.waiting => l10n.cryptoWaitingPayment,
-    TopUpStatus.processing => l10n.statusProvisioning,
-    TopUpStatus.confirming => l10n.cryptoStepConfirmations,
+    TopUpStatus.waiting => l10n.paymentPending,
+    TopUpStatus.processing || TopUpStatus.confirming => l10n.statusProvisioning,
     TopUpStatus.credited => l10n.orderCompleted,
     TopUpStatus.review => l10n.paymentReview,
     TopUpStatus.expired => l10n.topUpExpiredTitle,
+    TopUpStatus.refunded => l10n.paymentRefunded,
     TopUpStatus.failed => l10n.paymentFailed,
-  };
-
-  String? _reviewBody(AppLocalizations l10n) => switch (session.rawStatus) {
-    'review_overpaid' => l10n.paymentDetailOverpaid,
-    'review_underpaid' => l10n.paymentDetailUnderpaid,
-    'review_late' => l10n.paymentDetailLate,
-    _ when session.status == TopUpStatus.review => l10n.paymentDetailReview,
-    _ => null,
   };
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final c = context.colors;
-    final crypto = session.crypto;
-    final reviewBody = _reviewBody(l10n);
-    final paid = crypto?.paidAmountText;
-    final hasPaidAmount = paid != null && (num.tryParse(paid) ?? 0) > 0;
-    final explanation =
-        reviewBody ??
-        switch (session.status) {
-          TopUpStatus.expired => l10n.topUpExpiredBody,
-          TopUpStatus.failed => l10n.paymentFailedBody,
-          _ => null,
-        };
-    final financialRows = <_DetailRow>[
-      if (crypto != null)
-        _DetailRow(
-          label: l10n.paymentDetailExpected,
-          value: '${crypto.amountText} ${crypto.coin}',
-        ),
-      if (crypto != null && hasPaidAmount)
-        _DetailRow(
-          label: l10n.paymentDetailReceived,
-          value: '$paid ${crypto.coin}',
-          emphasized: true,
-        ),
-      if (crypto?.feeCents != null)
-        _DetailRow(
-          label: l10n.paymentDetailFee,
-          value: Money(crypto!.feeCents!).format(),
-        ),
-      if (crypto?.totalCents != null)
-        _DetailRow(
-          label: l10n.paymentDetailTotal,
-          value: Money(crypto!.totalCents!).format(),
-          emphasized: true,
-        ),
-      if (session.creditedAmount != null)
-        _DetailRow(
-          label: l10n.paymentDetailCredited,
-          value: session.creditedAmount!.format(),
-          emphasized: true,
-        ),
-    ];
-    final transactionRows = <_DetailRow>[
+    final isOrder = session.info.isOrder;
+    final explanation = session.orderError != null
+        ? l10n.cardOnBalanceBody
+        : switch (session.status) {
+            TopUpStatus.review => l10n.paymentDetailReview,
+            TopUpStatus.expired => l10n.topUpExpiredBody,
+            TopUpStatus.failed => l10n.paymentFailedBody,
+            _ => null,
+          };
+    final rows = <_DetailRow>[
       if (session.publicNo != null)
         _DetailRow(
           label: l10n.paymentDetailNumber,
@@ -197,38 +156,24 @@ class _PaymentDetails extends StatelessWidget {
           label: l10n.paymentDetailDate,
           value: l10n.orderDate(session.createdAt!.toLocal()),
         ),
-      _DetailRow(
-        label: l10n.topUpMethod,
-        value: session.method == TopUpMethod.crypto
-            ? l10n.topUpCryptoTitle
-            : l10n.topUpPaypalTitle,
-      ),
-      if (crypto != null)
+      if (session.info.card case final card?)
+        _DetailRow(label: l10n.topUpMethod, value: card),
+      if (session.creditedAmount != null && !isOrder)
         _DetailRow(
-          label: l10n.paymentDetailCurrency,
-          value: '${crypto.coin} · ${crypto.network}',
-        ),
-      if (crypto?.providerStatus != null)
-        _DetailRow(
-          label: l10n.paymentDetailProviderStatus,
-          value: crypto!.providerStatus!,
-        ),
-      if (crypto?.txid != null)
-        _DetailRow(
-          label: l10n.paymentDetailTransactionId,
-          value: crypto!.txid!,
-          stacked: true,
-        ),
-      if (crypto != null && session.status == TopUpStatus.waiting)
-        _DetailRow(
-          label: l10n.cryptoToAddress,
-          value: crypto.address,
-          stacked: true,
+          label: l10n.paymentDetailCredited,
+          value: session.creditedAmount!.format(),
+          emphasized: true,
         ),
       if (session.creditedAt != null)
         _DetailRow(
-          label: l10n.paymentDetailCreditedAt,
+          label: isOrder ? l10n.orderCompleted : l10n.paymentDetailCreditedAt,
           value: l10n.orderDate(session.creditedAt!.toLocal()),
+        ),
+      if (session.refunded.cents > 0)
+        _DetailRow(
+          label: l10n.paymentRefunded,
+          value: session.refunded.format(),
+          emphasized: true,
         ),
       _DetailRow(label: l10n.paymentDetailId, value: session.id, stacked: true),
     ];
@@ -243,7 +188,9 @@ class _PaymentDetails extends StatelessWidget {
             status: session.status,
             title: _status(l10n),
             amount: session.amount.format(),
-            amountLabel: l10n.paymentDetailTopUpAmount,
+            amountLabel: isOrder
+                ? l10n.paymentOrderTitle
+                : l10n.paymentDetailTopUpAmount,
           ),
           if (explanation != null) ...[
             const SizedBox(height: AppSpacing.lg),
@@ -270,30 +217,17 @@ class _PaymentDetails extends StatelessWidget {
               ),
             ),
           ],
-          if (session.status == TopUpStatus.waiting) ...[
+          const SizedBox(height: AppSpacing.xxl),
+          _DetailSection(title: l10n.paymentDetailTransaction, rows: rows),
+          if (session.orderId case final orderId?) ...[
             const SizedBox(height: AppSpacing.xxl),
             AppButton(
-              label: l10n.paymentDetailContinue,
-              onPressed: () async {
-                await context.push(
-                  '${AppRoute.balanceTopUp.path}?paymentId=${Uri.encodeComponent(session.id)}',
-                );
-                if (context.mounted) await refresh();
-              },
+              label: l10n.detailViewReference,
+              onPressed: () => context.push(
+                AppRoute.orderDetail.withParams({'id': orderId}),
+              ),
             ),
           ],
-          if (financialRows.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.xxl),
-            _DetailSection(
-              title: l10n.paymentDetailBreakdown,
-              rows: financialRows,
-            ),
-          ],
-          const SizedBox(height: AppSpacing.xxl),
-          _DetailSection(
-            title: l10n.paymentDetailTransaction,
-            rows: transactionRows,
-          ),
           const SizedBox(height: AppSpacing.xxl),
         ],
       ),

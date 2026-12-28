@@ -130,94 +130,14 @@ void main() {
     });
   });
 
-  group('balance top-up', () {
-    test('PayPal credits exactly once however often it is polled', () async {
-      var clock = DateTime(2026, 10, 7, 12);
-      final b = await signedIn(now: () => clock);
-      final session = (await b.createTopUp(
-        amount: const Money(2000),
-        method: TopUpMethod.paypal,
-        key: 'p1',
-      )).dataOrNull!;
-
-      expect(
-        (await b.topUpProgress(session.id)).dataOrNull!.status,
-        TopUpStatus.waiting,
-      );
-      expect((await b.balance()).dataOrNull, const Money(2450));
-
-      clock = clock.add(const Duration(seconds: 5));
-      for (var i = 0; i < 3; i++) {
-        expect(
-          (await b.topUpProgress(session.id)).dataOrNull!.status,
-          TopUpStatus.credited,
-        );
-      }
-      expect((await b.balance()).dataOrNull, const Money(4450));
-      final topUps = (await b.orders(OrderType.topUp)).dataOrNull!;
-      expect(topUps, hasLength(1));
-      final details = (await b.payment(topUps.single.number)).dataOrNull!;
-      expect(details.status, TopUpStatus.credited);
-      expect(details.creditedAmount, const Money(2000));
-    });
-
-    test('crypto goes waiting → confirming → credited', () async {
-      var clock = DateTime(2026, 10, 7, 12);
-      final b = await signedIn(now: () => clock);
-      final session = (await b.createTopUp(
-        amount: const Money(2000),
-        method: TopUpMethod.crypto,
-        key: 'c1',
-        coin: 'USDT',
-        network: 'TRC-20',
-      )).dataOrNull!;
-
-      expect(session.crypto!.amountText, '20.00');
-      expect(session.crypto!.requiredConfirmations, 20);
-
-      expect(
-        (await b.topUpProgress(session.id)).dataOrNull!.status,
-        TopUpStatus.waiting,
-      );
-
-      clock = clock.add(const Duration(seconds: 6));
-      final mid = (await b.topUpProgress(session.id)).dataOrNull!;
-      expect(mid.status, TopUpStatus.confirming);
-      expect(mid.confirmations, inInclusiveRange(1, 19));
-
-      clock = clock.add(const Duration(seconds: 20));
-      expect(
-        (await b.topUpProgress(session.id)).dataOrNull!.status,
-        TopUpStatus.credited,
-      );
-    });
-
-    test('the same key returns the same payment', () async {
-      final b = await signedIn();
-      final first = (await b.createTopUp(
-        amount: const Money(1000),
-        method: TopUpMethod.paypal,
-        key: 'dup',
-      )).dataOrNull!;
-      final second = (await b.createTopUp(
-        amount: const Money(1000),
-        method: TopUpMethod.paypal,
-        key: 'dup',
-      )).dataOrNull!;
-      expect(second.id, first.id);
-    });
-
-    test('amounts outside the limits are refused', () async {
-      final b = await signedIn();
-      for (final cents in [50, 999999]) {
-        final r = await b.createTopUp(
-          amount: Money(cents),
-          method: TopUpMethod.paypal,
-          key: 'k$cents',
-        );
-        expect(r.isError, isTrue);
-      }
-    });
+  test('a store top-up grows the balance and shows in the history', () async {
+    final b = await signedIn();
+    b.creditTopUp(const Money(2000));
+    expect((await b.balance()).dataOrNull, const Money(4450));
+    final topUps = (await b.orders(OrderType.topUp)).dataOrNull!;
+    final details = (await b.payment(topUps.single.number)).dataOrNull!;
+    expect(details.status, TopUpStatus.credited);
+    expect(details.creditedAmount, const Money(2000));
   });
 
   test('an eSIM binds to one device only', () async {

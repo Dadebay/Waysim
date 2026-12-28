@@ -10,9 +10,7 @@ void main() {
   setUpAll(loadAppFonts);
 
   for (final locale in AppLocalizations.supportedLocales) {
-    testWidgets('gallery lays out without overflow in ${locale.languageCode}', (
-      tester,
-    ) async {
+    testWidgets('gallery lays out without overflow in $locale', (tester) async {
       tester.view.physicalSize = const Size(390 * 3, 9000 * 3);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);

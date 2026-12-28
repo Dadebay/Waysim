@@ -1,13 +1,17 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:waysim/app/app.dart';
 import 'package:waysim/app/cubit/locale_cubit.dart';
 import 'package:waysim/app/cubit/theme_cubit.dart';
 import 'package:waysim/core/di/injector.dart';
+import 'package:waysim/core/localization/app_language.dart';
 import 'package:waysim/core/network/api_client.dart';
 import 'package:waysim/core/services/push_service.dart';
 import 'package:waysim/core/storage/secure_storage.dart';
@@ -61,9 +65,8 @@ void main() {
 
   testWidgets('reports a tapped push with its delivery id', (tester) async {
     final push = _TestPushService();
-    getIt
-      ..unregister<PushService>()
-      ..registerSingleton<PushService>(push);
+    await getIt.unregister<PushService>();
+    getIt.registerSingleton<PushService>(push);
 
     final requests = <RequestOptions>[];
     final dio = Dio(BaseOptions(baseUrl: 'https://api.test'));
@@ -81,9 +84,8 @@ void main() {
         },
       ),
     );
-    getIt
-      ..unregister<ApiClient>()
-      ..registerSingleton<ApiClient>(ApiClient(dio));
+    await getIt.unregister<ApiClient>();
+    getIt.registerSingleton<ApiClient>(ApiClient(dio));
 
     await tester.pumpWidget(const App());
     await tester.pumpAndSettle();
@@ -154,9 +156,8 @@ void main() {
     tester,
   ) async {
     final push = _TestPushService();
-    getIt
-      ..unregister<PushService>()
-      ..registerSingleton<PushService>(push);
+    await getIt.unregister<PushService>();
+    getIt.registerSingleton<PushService>(push);
     final dio = Dio(BaseOptions(baseUrl: 'https://api.test'));
     dio.interceptors.add(
       InterceptorsWrapper(
@@ -169,9 +170,8 @@ void main() {
         ),
       ),
     );
-    getIt
-      ..unregister<ApiClient>()
-      ..registerSingleton<ApiClient>(ApiClient(dio));
+    await getIt.unregister<ApiClient>();
+    getIt.registerSingleton<ApiClient>(ApiClient(dio));
     final storage = getIt<SecureStorage>();
     await storage.saveDeviceToken('guest-token');
     await storage.saveTokens(
@@ -354,6 +354,8 @@ void main() {
     expect(title.style?.fontSize, 20);
     expect(title.style?.fontWeight, FontWeight.w700);
 
+    await tester.ensureVisible(find.text('Русский'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Русский'));
     await tester.pumpAndSettle();
     expect(find.text('Настройки'), findsOneWidget);
@@ -377,37 +379,6 @@ void main() {
 
     expect(getIt<LocalStorage>().getString('content_language'), 'ru');
   });
-
-  testWidgets(
-    'Settings follows server languages and replaces a removed choice',
-    (tester) async {
-      final backend = getIt<MockBackend>();
-      backend.config = const AppConfig(
-        supportedLocales: ['en', 'ru'],
-        defaultLocale: 'ru',
-      );
-      await getIt<ConfigCubit>().refresh();
-      await tester.pumpWidget(const App());
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Profile').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Settings'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('English'), findsOneWidget);
-      expect(find.text('Русский'), findsOneWidget);
-      expect(find.text('中文'), findsNothing);
-
-      getIt<LocaleCubit>().setLocale(const Locale('ru'));
-      await tester.pumpAndSettle();
-      backend.config = const AppConfig(supportedLocales: ['en']);
-      await getIt<ConfigCubit>().refresh();
-      await tester.pumpAndSettle();
-      expect(getIt<LocaleCubit>().state, const Locale('en'));
-      expect(find.text('Русский'), findsNothing);
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
 
   testWidgets(
     'app fades the theme over Settings without moving its scroll position',
@@ -490,14 +461,56 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  test('every supported locale is one of the five app languages', () {
-    expect(LocaleCubit.supported.map((l) => l.languageCode).toSet(), {
-      'en',
-      'zh',
-      'ru',
-      'es',
-      'fr',
-    });
+  test('the app opens in the phone language and falls back to English', () {
+    const hant = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
+    for (final (phone, app) in [
+      (const Locale('tr', 'TR'), const Locale('tr')),
+      (const Locale('pt', 'PT'), const Locale('pt')),
+      (const Locale('no'), const Locale('nb')),
+      (const Locale('zh', 'CN'), const Locale('zh')),
+      (const Locale('zh', 'TW'), hant),
+      (hant, hant),
+      (const Locale('ar'), const Locale('en')),
+    ]) {
+      expect(AppLanguage.fromLocale(phone).locale, app, reason: '$phone');
+    }
+  });
+
+  test('the phone language is followed until one is chosen', () async {
+    LocaleCubit open(String phone) =>
+        LocaleCubit(getIt<LocalStorage>(), deviceLocale: Locale(phone));
+
+    expect(open('de').state, const Locale('de'));
+    expect(open('ja').state, const Locale('ja'));
+
+    open('ja').setLocale(const Locale('ja'));
+    expect(open('de').state, const Locale('ja'));
+    open('de').setLocale(AppLanguage.zhHant.locale);
+    expect(open('de').state, AppLanguage.zhHant.locale);
+    open('de').setLocale(const Locale('en'));
+    expect(open('de').state, const Locale('en'));
+
+    // Written by a version that always started in English.
+    await HydratedBloc.storage.write('LocaleCubit', {'languageCode': 'en'});
+    expect(open('de').state, const Locale('de'));
+    await HydratedBloc.storage.write('LocaleCubit', {'languageCode': 'ru'});
+    expect(open('de').state, const Locale('ru'));
+  });
+
+  test('every language has all texts and is offered in Settings', () {
+    Map<String, dynamic> arb(Object locale) =>
+        jsonDecode(File('lib/l10n/arb/app_$locale.arb').readAsStringSync())
+            as Map<String, dynamic>;
+    Set<String> keys(Object locale) =>
+        arb(locale).keys.where((key) => !key.startsWith('@')).toSet();
+
+    expect(
+      AppLocalizations.supportedLocales.toSet(),
+      AppLanguage.values.map((language) => language.locale).toSet(),
+    );
+    for (final locale in AppLocalizations.supportedLocales) {
+      expect(keys(locale), keys('en'), reason: '$locale');
+    }
   });
 }
 

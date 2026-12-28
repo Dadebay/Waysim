@@ -389,8 +389,8 @@
   "howTitle": "How eSIM works",
   "howStep1Title": "Choose a plan",
   "howStep1Body": "Find your destination and pick the data and number of days you need.",
-  "howStep2Title": "Pay from your balance",
-  "howStep2Body": "Top up your balance with PayPal or crypto and buy a plan in one tap.",
+  "howStep2Title": "Pay for the plan",
+  "howStep2Body": "Pay by card or from your balance — it takes one tap.",
   "howStep3Title": "Install before you travel",
   "howStep3Body": "Scan the QR code or install in one tap while you have Wi-Fi. Then don’t delete the eSIM.",
   "howStep4Title": "Turn it on when you land",
@@ -527,7 +527,13 @@
   "deviceRemoveTitle": "Remove this device?",
   "deviceRemoveBody": "Sign out of Waysim on {device}? You can sign in again on that device.",
   "deviceRemoved": "Device removed.",
-  "@deviceRemoveBody": {"placeholders": {"device": {"type": "String"}}},
+  "@deviceRemoveBody": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
   "deviceThis": "This device",
   "deviceLastSeen": "Last active {ago}",
   "@deviceLastSeen": {
@@ -565,8 +571,6 @@
   "topUpTitle": "Top up balance",
   "topUpCurrentBalance": "Current balance",
   "topUpChooseAmount": "Choose amount",
-  "topUpOtherAmount": "Other amount",
-  "topUpAmountHint": "Amount in USD",
   "topUpAmountInvalid": "Enter an amount from {min} to {max}",
   "@topUpAmountInvalid": {
     "placeholders": {
@@ -579,16 +583,6 @@
     }
   },
   "topUpMethod": "Payment method",
-  "topUpPaypalTitle": "PayPal",
-  "topUpPaypalBody": "PayPal balance or card via PayPal",
-  "topUpComingSoon": "Coming soon",
-  "topUpGooglePayTitle": "Google Pay",
-  "topUpApplePayTitle": "Apple Pay",
-  "topUpBankCardTitle": "Bank card",
-  "topUpCryptoTitle": "Cryptocurrency",
-  "topUpCryptoBody": "Choose a coin and network",
-  "topUpMinimumLabel": "Minimum top-up",
-  "topUpPaymentFeeIncluded": "Payment fee is included in the amount to send",
   "topUpNote": "Your balance is spent only on eSIM plans and can’t be withdrawn. An unused top-up can be refunded under the Refund Policy. The payment service may charge a fee.",
   "topUpButton": "Top up {amount}",
   "@topUpButton": {
@@ -598,73 +592,7 @@
       }
     }
   },
-  "topUpPaypalWaitingTitle": "Waiting for PayPal",
-  "topUpPaypalWaitingBody": "Complete the payment in the PayPal window. This screen updates by itself.",
-  "topUpReopenPaypal": "Open PayPal again",
-  "cryptoTitle": "Pay with crypto",
-  "cryptoCoin": "Coin",
-  "cryptoNetwork": "Network",
-  "cryptoWaitingPayment": "Waiting for payment",
-  "cryptoStepWaiting": "Waiting",
-  "cryptoStepConfirmations": "Confirmations",
-  "cryptoStepCredited": "Credited",
-  "cryptoConfirmationsOf": "{n} of {m}",
-  "@cryptoConfirmationsOf": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      },
-      "m": {
-        "type": "int"
-      }
-    }
-  },
-  "cryptoSendExactly": "Send exactly",
-  "cryptoToAddress": "To address",
-  "cryptoRateLocked": "Rate locked: {rate} · Top-up of {amount}",
-  "@cryptoRateLocked": {
-    "placeholders": {
-      "rate": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "cryptoFeeOnTop": "{amount} + {fee} fee = {total}",
-  "@cryptoFeeOnTop": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "fee": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
   "contactsTitle": "Contact us",
-  "cryptoWarning": "Send only {coin} on the {network} network, the exact amount in one transaction. Add the wallet fee on top — the full amount must reach us.",
-  "@cryptoWarning": {
-    "placeholders": {
-      "coin": {
-        "type": "String"
-      },
-      "network": {
-        "type": "String"
-      }
-    }
-  },
-  "cryptoCloseNote": "You can close this screen — we’ll send a notification when the payment is credited.",
-  "cryptoChangeAmountAction": "Change amount",
-  "cryptoChangeAmountTitle": "Choose a different amount?",
-  "cryptoChangeAmountBody": "This payment request stays active until its timer ends. If you already sent crypto, wait for this payment to finish. Otherwise, you can create a new payment request with a different amount.",
-  "cryptoChangeCurrencyTitle": "Change coin or network?",
-  "cryptoChangeCurrencyBody": "A different coin or network needs a new payment address. The current payment request remains active until it expires. If you already sent crypto, wait for this payment to finish.",
-  "cryptoChangeCurrencyAction": "Create new payment",
   "topUpDoneTitle": "Balance topped up",
   "topUpDoneBody": "{amount} was added to your balance.",
   "@topUpDoneBody": {
@@ -676,7 +604,7 @@
   },
   "actionDone": "Done",
   "topUpExpiredTitle": "Payment expired",
-  "topUpExpiredBody": "If you already sent the money, it will be credited after a check. Otherwise start again.",
+  "topUpExpiredBody": "This payment wasn’t completed. Start again to pay.",
   "actionTryAgain": "Try again",
   "ordersTitle": "Orders",
   "ordersTabPurchases": "Purchases",
@@ -686,7 +614,6 @@
   "ordersEmptyTopUps": "No top-ups yet",
   "ordersEmptyActivity": "No balance activity yet",
   "paymentDetailTitle": "Payment details",
-  "paymentDetailBreakdown": "Payment breakdown",
   "paymentDetailTransaction": "Transaction details",
   "orderDetailTitle": "Order details",
   "activityDetailTitle": "Activity details",
@@ -707,21 +634,10 @@
   "paymentDetailTopUpAmount": "Top-up amount",
   "paymentDetailNumber": "Payment number",
   "paymentDetailDate": "Created",
-  "paymentDetailCurrency": "Coin and network",
-  "paymentDetailExpected": "Amount requested",
-  "paymentDetailReceived": "Amount received",
-  "paymentDetailFee": "Payment fee",
-  "paymentDetailTotal": "Total in USD",
-  "paymentDetailProviderStatus": "Provider status",
-  "paymentDetailTransactionId": "Transaction ID",
   "paymentDetailCredited": "Added to balance",
   "paymentDetailCreditedAt": "Credited",
   "paymentDetailId": "Payment ID",
-  "paymentDetailContinue": "View payment instructions",
   "paymentDetailReview": "This payment needs a manual review before the balance can be updated.",
-  "paymentDetailOverpaid": "The payment provider received more than requested. Support will review the payment before updating your balance.",
-  "paymentDetailUnderpaid": "The payment provider received less than requested. Support will review the payment before updating your balance.",
-  "paymentDetailLate": "The payment arrived after the payment window ended. Support will review it before updating your balance.",
   "orderNumberDate": "Order {number} · {date}",
   "@orderNumberDate": {
     "placeholders": {
@@ -756,8 +672,6 @@
       }
     }
   },
-  "orderTopUpPaypal": "Balance top-up · PayPal",
-  "orderTopUpCrypto": "Balance top-up · Crypto",
   "referralTitle": "Invite friends",
   "referralHeroTitle": "Get {reward} for every friend",
   "@referralHeroTitle": {
@@ -788,8 +702,12 @@
   "referralShareLinkText": "Traveling soon? Explore eSIM plans with Waysim. Sign up using my invite link:\n{link}\n\nInvite code: {code}",
   "@referralShareLinkText": {
     "placeholders": {
-      "link": {"type": "String"},
-      "code": {"type": "String"}
+      "link": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
     }
   },
   "referralStatInvited": "Invited",
@@ -883,13 +801,12 @@
   "statusFailed": "Failed",
   "paymentReview": "Payment under review",
   "paymentPending": "Pending",
-  "paymentMemo": "Memo / destination tag",
   "supportTeam": "Support team",
   "supportLiveDisclaimer": "Your messages go to the Waysim support team.",
   "supportLiveGreeting": "Send us your question about Waysim or your eSIM.",
   "inviteCodeInvalid": "Invalid invitation code. Check it and try again.",
   "paymentFailed": "Payment not completed",
-  "paymentFailedBody": "This payment did not complete. Contact support if you already sent funds.",
+  "paymentFailedBody": "This payment did not complete. Contact support if you were charged.",
   "activationOnInstall": "Starts when the eSIM is installed.",
   "notifPromptTitle": "Allow notifications for the best Waysim experience",
   "@notifPromptTitle": {
@@ -988,5 +905,401 @@
   "installReminderTitle": "Waysim eSIM",
   "installReminderBody": "Is the eSIM installed? If it is stuck, open the app for the fix steps.",
   "installOpenSettings": "Open Settings",
-  "installOpenSettingsHint": "Opens your phone’s Settings."
+  "installOpenSettingsHint": "Opens your phone’s Settings.",
+  "cardWaitingTitle": "Confirming your payment",
+  "cardWaitingBody": "This usually takes a few seconds. The screen updates by itself.",
+  "cardProcessingTitle": "Payment is processing",
+  "cardProcessingBody": "It is taking longer than usual. You can close this screen — we’ll send a notification when the payment goes through.",
+  "cardFailedBody": "The payment didn’t go through. Try again or use another card.",
+  "cardOnBalanceBody": "We couldn’t place the order, so your payment was added to your balance. Choose a plan again and pay from the balance.",
+  "paymentRefunded": "Refunded",
+  "paymentCardRefund": "Refund to card",
+  "paymentOrderTitle": "eSIM purchase",
+  "orderTopUpTitle": "Balance top-up",
+  "onboardingLandedTitle": "You’ve landed.\nThe internet hasn’t.",
+  "onboardingLandedBody": "The map won’t load, you can’t call a taxi, and the airport Wi-Fi wants you to sign up again.",
+  "onboardingLandedAction": "Sounds familiar. What now?",
+  "onboardingWhereTitle": "Where to?",
+  "onboardingWhereBody": "More than 200 countries and regions. Pick a destination and a plan in a couple of taps.",
+  "onboardingEsimTitle": "No plastic.\nNo paper clip.",
+  "onboardingEsimBody": "The eSIM installs right from the app in a couple of minutes. Easiest at home, on Wi-Fi.",
+  "onboardingOnlineTitle": "Landed —\nand already online",
+  "onboardingOnlineBody": "Turn on your Waysim eSIM, and maps, chats and taxis work right away.",
+  "onboardingNext": "Next",
+  "onboardingStart": "Let’s go",
+  "topUpStorePrice": "You pay {price}",
+  "topUpUnavailable": "Top-ups are temporarily unavailable. Try again later.",
+  "@topUpStorePrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "achievements": "Achievements",
+  "friends": "Friends",
+  "myTickets": "My tickets",
+  "levelLabel": "Level {level}",
+  "@levelLabel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "coinsCount": "{count, plural, one{{count} coin} other{{count} coins}}",
+  "@coinsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonEnds": "Your year ends on {date}. Time left: {days}. Then levels start over.",
+  "@seasonEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "levelToNext": "eSIMs left to level {level}: {count}",
+  "@levelToNext": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "levelTop": "You completed the whole route",
+  "levelNeed": "eSIMs to install: {count}",
+  "@levelNeed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "levelsTitle": "Levels",
+  "ticketsEmpty": "A ticket appears when you install an eSIM. Tickets never reset.",
+  "allTickets": "All tickets",
+  "statTrips": "Trips",
+  "statData": "Data",
+  "statDays": "Days online",
+  "rulesTitle": "What counts",
+  "ruleLevel": "eSIMs from {price} that you bought with money and installed count towards your level.",
+  "@ruleLevel": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleGift": "When a friend installs your gift from {price}: {coins}.",
+  "@ruleGift": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "coins": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleInvite": "Friend you invited, after their first eSIM from {price}: {inviter} for you, {invitee} for them. Paid invitations per year: {count}.",
+  "@ruleInvite": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "inviter": {
+        "type": "String"
+      },
+      "invitee": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleCountry": "After the last level, an eSIM from {price} for a new country brings {coins}. Each country once a year.",
+  "@ruleCountry": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "coins": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleCoins": "1 coin = {price}. Coins are for eSIMs only: they cannot be cashed out or sent to anyone.",
+  "@ruleCoins": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "ruleOrder": "An order paid with coins does not add to your level or bring new coins.",
+  "ruleRefund": "On a refund, spent coins come back and rewards earned with that eSIM are taken back.",
+  "ruleReset": "Levels start over once a year. Coins and tickets stay.",
+  "coinHistory": "History",
+  "coinHistoryEmpty": "No coins yet",
+  "coinSpend": "Spend on an eSIM",
+  "coinKindLevel": "New level",
+  "coinKindGift": "Gift installed",
+  "coinKindReferral": "Invitation",
+  "coinKindCountry": "New country",
+  "coinKindSpend": "Paid with coins",
+  "coinKindReturn": "Coins returned",
+  "coinKindClawback": "Reward taken back",
+  "coinKindAdjustment": "Adjustment",
+  "yourFriendId": "Your ID for friends",
+  "addFriend": "Add a friend",
+  "friendIdHint": "Enter your friend's ID. It is at the top of their profile.",
+  "friendIdField": "Friend's ID",
+  "actionFind": "Find",
+  "friendNotFound": "There is no such ID. Check it and try again.",
+  "sendRequest": "Send request",
+  "requestSent": "Request sent",
+  "friendRequestIncoming": "wants to add you as a friend",
+  "alreadyFriends": "You are already friends",
+  "thisIsYou": "This is your own ID",
+  "actionAccept": "Accept",
+  "actionDecline": "Decline",
+  "actionCancelRequest": "Cancel request",
+  "friendsEmptyTitle": "Travel together",
+  "friendsEmptyBody": "Add friends by ID, see their levels and send them eSIMs as gifts.",
+  "friendRemove": "Remove from friends",
+  "friendBlock": "Block",
+  "friendUnblock": "Unblock",
+  "friendRemoveBody": "{name} will disappear from your friends.",
+  "@friendRemoveBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendBlockBody": "{name} will not be able to send you requests or gifts.",
+  "@friendBlockBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockedTitle": "Blocked",
+  "blockedEmpty": "You have not blocked anyone",
+  "giveEsim": "Give an eSIM",
+  "myGifts": "My gifts",
+  "giftsSent": "Sent",
+  "giftsReceived": "Received",
+  "giftsEmpty": "No gifts yet",
+  "giftTo": "for {name}",
+  "@giftTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "giftFrom": "Gift from {name}",
+  "@giftFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "giftStatusPending": "Waiting",
+  "giftSentYou": "{name} sent you a gift",
+  "@giftSentYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "giftOpen": "Open the gift",
+  "giftDaysStart": "The days start when you connect there.",
+  "giftCoinsWhenInstalled": "{coins} when {name} installs it",
+  "@giftCoinsWhenInstalled": {
+    "placeholders": {
+      "coins": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "giftOnTheWay": "The gift is on its way",
+  "giftNotified": "{name} has just been notified.",
+  "@giftNotified": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "giftSentTo": "Gift for {name} is sent",
+  "@giftSentTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "someFriend": "a friend",
+  "checkoutForFriend": "This eSIM is for a friend",
+  "checkoutOneMore": "One more for a friend",
+  "checkoutChooseFriend": "Choose a friend",
+  "checkoutNoFriends": "Add a friend first to send a gift.",
+  "giftPaper": "Gift paper {number}",
+  "@giftPaper": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "giftMessage": "Add a note",
+  "checkoutUseCoins": "Use Way Coin: {count}",
+  "@checkoutUseCoins": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkoutCoinsCover": "Covers {value} of {price}",
+  "@checkoutCoinsCover": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutYourEsim": "Your eSIM",
+  "checkoutGiftLine": "Gift for {name}",
+  "@checkoutGiftLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutToPay": "To pay",
+  "checkoutPayCoins": "Pay with Way Coin: {count}",
+  "@checkoutPayCoins": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkoutNoEsim": "{name}'s phone may not support eSIM.",
+  "@checkoutNoEsim": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutLevelStep": "+1 to your level after installing",
+  "checkoutTooCheap": "This eSIM is too cheap to count for levels and coins",
+  "errorNotFriends": "You can send gifts only to friends.",
+  "errorFriendBlocked": "This person is blocked.",
+  "errorFriendLimit": "You have reached the friend limit.",
+  "errorGiftUnavailable": "This gift is not available.",
+  "errorInsufficientCoins": "Not enough Way Coin.",
+  "eventLevelUpBody": "You are now: {name}.",
+  "@eventLevelUpBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eventTicket": "A new ticket: {name}",
+  "@eventTicket": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eventGiftInstalled": "{name} installed your gift",
+  "@eventGiftInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eventCoinBalance": "You have {coins} now.",
+  "@eventCoinBalance": {
+    "placeholders": {
+      "coins": {
+        "type": "String"
+      }
+    }
+  },
+  "eventSeasonTitle": "A new year, a new route",
+  "eventSeasonBody": "You finished at level {level}. Levels start again, and so do the rewards.",
+  "@eventSeasonBody": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "eventSeasonKeep": "Your coins and tickets stay.",
+  "referralCoinsHero": "Get {coins} for a friend",
+  "@referralCoinsHero": {
+    "placeholders": {
+      "coins": {
+        "type": "String"
+      }
+    }
+  },
+  "referralCoinsBody": "Your friend gets {coins}. You both get coins after their first eSIM from {price} is installed.",
+  "@referralCoinsBody": {
+    "placeholders": {
+      "coins": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "referralCoinsLimit": "Rewarded invitations per year: {count}",
+  "@referralCoinsLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanQr": "Scan a QR code",
+  "scanQrNoCamera": "No access to the camera. Allow it in the phone's settings, or enter the ID.",
+  "friendQrHint": "Your friend can scan this code to add you",
+  "photoTitle": "Profile photo",
+  "photoVisible": "Your friends see it.",
+  "photoChoose": "Choose a photo",
+  "photoRemove": "Remove the photo",
+  "photoFailed": "The photo could not be opened. Try another one."
 }

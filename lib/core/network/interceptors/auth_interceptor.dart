@@ -25,6 +25,12 @@ class AuthInterceptor extends QueuedInterceptor {
 
   final void Function(Failure failure)? onUnauthorized;
 
+  /// A multipart body is consumed by sending it.
+  static void _rewind(RequestOptions options) {
+    final data = options.data;
+    if (data is FormData) options.data = data.clone();
+  }
+
   @override
   Future<void> onRequest(
     RequestOptions options,
@@ -100,6 +106,7 @@ class AuthInterceptor extends QueuedInterceptor {
         options.headers['Authorization'] =
             'Bearer ${await _storage.readDeviceToken()}';
         options.extra[_retriedKey] = true;
+        _rewind(options);
         return handler.resolve(await _retryDio.fetch<dynamic>(options));
       } on DioException catch (e) {
         return handler.next(e);
@@ -133,6 +140,7 @@ class AuthInterceptor extends QueuedInterceptor {
       options
         ..headers['Authorization'] = 'Bearer $token'
         ..extra[_retriedKey] = true;
+      _rewind(options);
       handler.resolve(await _retryDio.fetch<dynamic>(options));
     } on DioException catch (retryError) {
       if (retryError.response?.statusCode == 401) {

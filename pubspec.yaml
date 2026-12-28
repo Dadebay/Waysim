@@ -70,6 +70,9 @@ dependencies:
   timezone: ^0.11.0
   flutter_markdown_plus: ^1.0.12
   markdown: ^7.3.1
+  purchases_flutter: ^12.6.1
+  image_picker: ^1.2.4
+  mobile_scanner: ^7.5.1
 
 dev_dependencies:
   flutter_test:
@@ -90,6 +93,8 @@ flutter:
     - assets/brand/
     - assets/flags/
     - assets/illustrations/
+    - assets/onboarding/
+    - assets/rewards/
 
   fonts:
     - family: Gilroy
@@ -103,16 +108,12 @@ flutter:
         - asset: assets/fonts/Gilroy-Bold.ttf
           weight: 700
 
+# The colour of the first frame of assets/onboarding/splash.webp.
 flutter_native_splash:
-  color: "#FFFFFF"
-  image: assets/brand/splash_logo.png
-  color_dark: "#0E121A"
-  image_dark: assets/brand/splash_logo_dark.png
+  color: "#202C61"
   android_12:
-    color: "#FFFFFF"
-    image: assets/brand/android12_splash.png
-    color_dark: "#0E121A"
-    image_dark: assets/brand/android12_splash_dark.png
+    color: "#202C61"
+    image: assets/brand/android12_splash_dark.png
   fullscreen: false
   ios: true
   android: true

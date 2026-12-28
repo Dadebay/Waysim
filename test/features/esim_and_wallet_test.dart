@@ -2,24 +2,21 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:waysim/app/app.dart';
 import 'package:waysim/app/session_coordinator.dart';
 import 'package:waysim/core/di/injector.dart';
-import 'package:waysim/core/constants/app_icons.dart';
 import 'package:waysim/core/services/esim_compatibility.dart';
 import 'package:waysim/core/storage/local_storage.dart';
 import 'package:waysim/core/utils/result.dart';
-import 'package:waysim/core/widgets/app_bottom_sheet.dart';
 import 'package:waysim/core/widgets/copy_field.dart';
 import 'package:waysim/features/esim/presentation/esim_install_tracker.dart';
 import 'package:waysim/features/auth/domain/repositories/auth_repository.dart';
 import 'package:waysim/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:waysim/features/catalog/presentation/cubit/catalog_cubit.dart';
-import 'package:waysim/features/wallet/presentation/cubit/top_up_cubit.dart';
+import 'package:waysim/features/wallet/presentation/cubit/wallet_cubit.dart';
 import 'package:waysim/mock/mock_backend.dart';
 
 import '../helpers/load_fonts.dart';
@@ -273,272 +270,36 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets(
-    'the balance pill opens top-up with other methods marked coming soon',
-    (tester) async {
-      phone(tester);
-      await signInAnna(tester);
-      await tester.pumpWidget(const App());
-      await tester.pumpAndSettle();
+  testWidgets('a store top-up from the balance pill credits the balance', (
+    tester,
+  ) async {
+    phone(tester);
+    await signInAnna(tester);
+    await tester.pumpWidget(const App());
+    await tester.pumpAndSettle();
 
-      expect(find.text(r'$24.50'), findsOneWidget);
-      await tester.tap(find.text(r'$24.50'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text(r'$24.50'));
+    await tester.pumpAndSettle();
+    expect(find.text('Top up balance'), findsWidgets);
+    expect(find.text(r'You pay $19.99'), findsOneWidget);
 
-      expect(find.text('Top up balance'), findsWidgets);
-      final currentBalance = tester.widget<Text>(find.text(r'$24.50').last);
-      expect(currentBalance.style?.fontWeight, FontWeight.w700);
-      for (final method in [
-        'payment-crypto',
-        'payment-paypal',
-        'payment-google-pay',
-        'payment-bank-card',
-      ]) {
-        expect(
-          find.descendant(
-            of: find.byKey(ValueKey(method)),
-            matching: find.byType(HugeIcon),
-          ),
-          findsOneWidget,
-        );
-      }
-      expect(find.text('Coming soon'), findsNWidgets(3));
+    Future<void> tap(String text) async {
       await tester.scrollUntilVisible(
-        find.byType(TextField),
+        find.text(text),
         250,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(
-        tester.widget<TextField>(find.byType(TextField)).decoration?.hintText,
-        'Amount in USD',
-      );
-      expect(
-        tester
-            .widget<Semantics>(
-              find
-                  .descendant(
-                    of: find.byKey(const ValueKey('payment-paypal')),
-                    matching: find.byType(Semantics),
-                  )
-                  .first,
-            )
-            .properties
-            .enabled,
-        isFalse,
-      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(text));
+      await tester.pump();
+    }
 
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
-
-  testWidgets('coin and network selectors open the chosen crypto invoice', (
-    tester,
-  ) async {
-    phone(tester);
-    await signInAnna(tester);
-    await tester.pumpWidget(const App());
+    await tap(r'$20');
     await tester.pumpAndSettle();
-
-    await tester.tap(find.text(r'$24.50'));
+    await tap(r'Top up $20');
     await tester.pumpAndSettle();
-    expect(find.text(r'From $5 to $500'), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('payment-crypto')));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(AlertDialog), findsNothing);
-    expect(find.byType(AppSheetFrame), findsNothing);
-    expect(find.text('Coin'), findsOneWidget);
-    expect(find.text('Network'), findsOneWidget);
-    expect(find.text('USDT'), findsOneWidget);
-    expect(find.text('TRC-20'), findsOneWidget);
-    expect(find.text(r'Minimum top-up · $1.00'), findsOneWidget);
-    expect(
-      find.text('Payment fee is included in the amount to send'),
-      findsOneWidget,
-    );
-
-    await tester.ensureVisible(
-      find.byKey(const ValueKey('top-up-network-selector')),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('top-up-network-selector')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('ERC-20').last);
-    await tester.pumpAndSettle();
-    expect(find.text('ERC-20'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('top-up-coin-selector')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('USDC').last);
-    await tester.pumpAndSettle();
-    expect(find.text('USDC'), findsOneWidget);
-    expect(find.text('ERC-20'), findsOneWidget);
-
-    await tester.ensureVisible(find.text(r'$20'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(r'$20'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text(r'Top up $20'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(r'Top up $20'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text('USDC'), findsOneWidget);
-    expect(find.text('ERC-20'), findsOneWidget);
-    expect(find.byType(QrImageView), findsOneWidget);
-
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  testWidgets('an unpaid crypto invoice can return to a new amount', (
-    tester,
-  ) async {
-    phone(tester);
-    await signInAnna(tester);
-    await tester.pumpWidget(const App());
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text(r'$24.50'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text(r'$20'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text(r'$20'));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(
-      find.byKey(const ValueKey('top-up-coin-selector')),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('top-up-coin-selector')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('USDC').last);
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text(r'Top up $20'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(r'Top up $20'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-
-    final first = BlocProvider.of<TopUpCubit>(
-      tester.element(find.byType(QrImageView)),
-    ).state.session!.id;
-    await tester.tap(find.byKey(const ValueKey('crypto-change-amount')));
-    await tester.pumpAndSettle();
-    expect(
-      find.textContaining('stays active until its timer ends'),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(find.byType(QrImageView), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('crypto-change-amount')));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.text('Change amount'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byType(QrImageView), findsNothing);
-    await tester.scrollUntilVisible(
-      find.text(r'Top up $20'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    expect(find.text(r'Top up $20'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text(r'$50'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(find.text(r'$50'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(r'$50'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text(r'Top up $50'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(r'Top up $50'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    final second = BlocProvider.of<TopUpCubit>(
-      tester.element(find.byType(QrImageView)),
-    ).state.session!;
-    expect(second.id, isNot(first));
-    expect(second.amount.cents, 5000);
-
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  testWidgets('invoice coin and network selectors open matching new invoices', (
-    tester,
-  ) async {
-    phone(tester);
-    await signInAnna(tester);
-    await tester.pumpWidget(const App());
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text(r'$24.50'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text(r'$20'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text(r'$20'));
-    await tester.pumpAndSettle();
-    expect(find.text('TRC-20'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text(r'Top up $20'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(r'Top up $20'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-
-    TopUpCubit cubit() =>
-        BlocProvider.of<TopUpCubit>(tester.element(find.byType(QrImageView)));
-
-    final first = cubit().state.session!.id;
-    await tester.tap(find.byKey(const ValueKey('crypto-network-selector')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('ERC-20'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('needs a new payment address'), findsOneWidget);
-    await tester.tap(find.text('Create new payment'));
-    await tester.pumpAndSettle();
-    expect(cubit().state.session!.id, isNot(first));
-    expect(cubit().state.session!.crypto!.network, 'ERC-20');
-
-    final second = cubit().state.session!.id;
-    await tester.tap(find.byKey(const ValueKey('crypto-coin-selector')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('USDC'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Create new payment'));
-    await tester.pumpAndSettle();
-    expect(cubit().state.session!.id, isNot(second));
-    expect(cubit().state.session!.crypto!.coin, 'USDC');
-    expect(cubit().state.session!.crypto!.network, 'ERC-20');
+    expect(find.text('Balance topped up'), findsOneWidget);
+    expect(getIt<WalletCubit>().state.balance?.cents, 4450);
 
     await tester.pumpWidget(const SizedBox());
   });

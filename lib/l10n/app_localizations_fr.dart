@@ -606,11 +606,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Trouvez votre destination et choisissez les données et le nombre de jours.';
 
   @override
-  String get howStep2Title => 'Payez avec votre solde';
+  String get howStep2Title => 'Payez le forfait';
 
   @override
   String get howStep2Body =>
-      'Rechargez votre solde via PayPal ou en crypto et achetez un forfait en un geste.';
+      'Payez par carte ou avec votre solde, en un seul geste.';
 
   @override
   String get howStep3Title => 'Installez avant de partir';
@@ -1007,49 +1007,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get topUpChooseAmount => 'Choisissez le montant';
 
   @override
-  String get topUpOtherAmount => 'Autre montant';
-
-  @override
-  String get topUpAmountHint => 'Montant en USD';
-
-  @override
   String topUpAmountInvalid(String min, String max) {
     return 'Saisissez un montant de $min à $max';
   }
 
   @override
   String get topUpMethod => 'Moyen de paiement';
-
-  @override
-  String get topUpPaypalTitle => 'PayPal';
-
-  @override
-  String get topUpPaypalBody => 'Solde PayPal ou carte via PayPal';
-
-  @override
-  String get topUpComingSoon => 'Bientôt disponible';
-
-  @override
-  String get topUpGooglePayTitle => 'Google Pay';
-
-  @override
-  String get topUpApplePayTitle => 'Apple Pay';
-
-  @override
-  String get topUpBankCardTitle => 'Carte bancaire';
-
-  @override
-  String get topUpCryptoTitle => 'Cryptomonnaie';
-
-  @override
-  String get topUpCryptoBody => 'Choisissez la devise et le réseau';
-
-  @override
-  String get topUpMinimumLabel => 'Recharge minimale';
-
-  @override
-  String get topUpPaymentFeeIncluded =>
-      'Les frais sont inclus dans le montant à envoyer';
 
   @override
   String get topUpNote =>
@@ -1061,89 +1024,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get topUpPaypalWaitingTitle => 'En attente de PayPal';
-
-  @override
-  String get topUpPaypalWaitingBody =>
-      'Terminez le paiement dans la fenêtre PayPal. Cet écran se met à jour tout seul.';
-
-  @override
-  String get topUpReopenPaypal => 'Rouvrir PayPal';
-
-  @override
-  String get cryptoTitle => 'Paiement en crypto';
-
-  @override
-  String get cryptoCoin => 'Devise';
-
-  @override
-  String get cryptoNetwork => 'Réseau';
-
-  @override
-  String get cryptoWaitingPayment => 'En attente du paiement';
-
-  @override
-  String get cryptoStepWaiting => 'Attente';
-
-  @override
-  String get cryptoStepConfirmations => 'Confirmations';
-
-  @override
-  String get cryptoStepCredited => 'Crédité';
-
-  @override
-  String cryptoConfirmationsOf(int n, int m) {
-    return '$n sur $m';
-  }
-
-  @override
-  String get cryptoSendExactly => 'Envoyez exactement';
-
-  @override
-  String get cryptoToAddress => 'À l’adresse';
-
-  @override
-  String cryptoRateLocked(String rate, String amount) {
-    return 'Taux verrouillé : $rate · Recharge de $amount';
-  }
-
-  @override
-  String cryptoFeeOnTop(String amount, String fee, String total) {
-    return '$amount + frais $fee = $total';
-  }
-
-  @override
   String get contactsTitle => 'Nous contacter';
-
-  @override
-  String cryptoWarning(String coin, String network) {
-    return 'Envoyez uniquement des $coin sur le réseau $network, le montant exact en une seule transaction. Ajoutez les frais du portefeuille en plus : le montant total doit nous parvenir.';
-  }
-
-  @override
-  String get cryptoCloseNote =>
-      'Vous pouvez fermer cet écran : nous vous enverrons une notification dès que le paiement sera crédité.';
-
-  @override
-  String get cryptoChangeAmountAction => 'Changer le montant';
-
-  @override
-  String get cryptoChangeAmountTitle => 'Choisir un autre montant ?';
-
-  @override
-  String get cryptoChangeAmountBody =>
-      'Cette demande de paiement reste active jusqu\'à la fin du compte à rebours. Si vous avez déjà envoyé les fonds, attendez la fin du paiement. Sinon, vous pouvez créer une nouvelle demande avec un autre montant.';
-
-  @override
-  String get cryptoChangeCurrencyTitle =>
-      'Changer de cryptomonnaie ou de réseau ?';
-
-  @override
-  String get cryptoChangeCurrencyBody =>
-      'Une autre cryptomonnaie ou un autre réseau nécessite une nouvelle adresse de paiement. La demande actuelle reste active jusqu\'à son expiration. Si vous avez déjà envoyé les fonds, attendez la fin du paiement.';
-
-  @override
-  String get cryptoChangeCurrencyAction => 'Créer un nouveau paiement';
 
   @override
   String get topUpDoneTitle => 'Solde rechargé';
@@ -1161,7 +1042,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get topUpExpiredBody =>
-      'Si vous avez déjà envoyé les fonds, ils seront crédités après vérification. Sinon, recommencez.';
+      'Ce paiement n’a pas été finalisé. Recommencez pour payer.';
 
   @override
   String get actionTryAgain => 'Réessayer';
@@ -1189,9 +1070,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get paymentDetailTitle => 'Détails du paiement';
-
-  @override
-  String get paymentDetailBreakdown => 'Détail du paiement';
 
   @override
   String get paymentDetailTransaction => 'Détails de la transaction';
@@ -1254,27 +1132,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paymentDetailDate => 'Créé le';
 
   @override
-  String get paymentDetailCurrency => 'Cryptomonnaie et réseau';
-
-  @override
-  String get paymentDetailExpected => 'Montant demandé';
-
-  @override
-  String get paymentDetailReceived => 'Montant reçu';
-
-  @override
-  String get paymentDetailFee => 'Frais de paiement';
-
-  @override
-  String get paymentDetailTotal => 'Total en USD';
-
-  @override
-  String get paymentDetailProviderStatus => 'Statut du prestataire';
-
-  @override
-  String get paymentDetailTransactionId => 'ID de transaction';
-
-  @override
   String get paymentDetailCredited => 'Ajouté au solde';
 
   @override
@@ -1284,23 +1141,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paymentDetailId => 'ID du paiement';
 
   @override
-  String get paymentDetailContinue => 'Voir les instructions de paiement';
-
-  @override
   String get paymentDetailReview =>
       'Ce paiement doit être vérifié manuellement avant la mise à jour du solde.';
-
-  @override
-  String get paymentDetailOverpaid =>
-      'Le prestataire a reçu plus que le montant demandé. L’assistance vérifiera le paiement avant de mettre à jour votre solde.';
-
-  @override
-  String get paymentDetailUnderpaid =>
-      'Le prestataire a reçu moins que le montant demandé. L’assistance vérifiera le paiement avant de mettre à jour votre solde.';
-
-  @override
-  String get paymentDetailLate =>
-      'Le paiement est arrivé après la fin du délai. L’assistance le vérifiera avant de mettre à jour votre solde.';
 
   @override
   String orderNumberDate(String number, String date) {
@@ -1319,12 +1161,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String orderAddOnTitle(String place, String plan) {
     return 'Recharge de forfait · $place +$plan';
   }
-
-  @override
-  String get orderTopUpPaypal => 'Recharge du solde · PayPal';
-
-  @override
-  String get orderTopUpCrypto => 'Recharge du solde · Crypto';
 
   @override
   String get referralTitle => 'Inviter des amis';
@@ -1526,9 +1362,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paymentPending => 'En attente';
 
   @override
-  String get paymentMemo => 'Mémo / tag de destination';
-
-  @override
   String get supportTeam => 'Équipe d’assistance';
 
   @override
@@ -1548,7 +1381,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get paymentFailedBody =>
-      'Le paiement n’a pas abouti. Contactez l’assistance si vous avez déjà envoyé les fonds.';
+      'Ce paiement n’a pas abouti. Contactez le support si vous avez été débité.';
 
   @override
   String get activationOnInstall => 'Commence à l’installation de l’eSIM.';
@@ -1695,4 +1528,502 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get installOpenSettingsHint => 'Ouvre les réglages du téléphone.';
+
+  @override
+  String get cardWaitingTitle => 'Confirmation de votre paiement';
+
+  @override
+  String get cardWaitingBody =>
+      'Cela prend généralement quelques secondes. L’écran se met à jour tout seul.';
+
+  @override
+  String get cardProcessingTitle => 'Paiement en cours de traitement';
+
+  @override
+  String get cardProcessingBody =>
+      'Cela prend plus de temps que d’habitude. Vous pouvez fermer cet écran : nous vous enverrons une notification une fois le paiement effectué.';
+
+  @override
+  String get cardFailedBody =>
+      'Le paiement n’a pas abouti. Réessayez ou utilisez une autre carte.';
+
+  @override
+  String get cardOnBalanceBody =>
+      'Nous n’avons pas pu passer la commande : votre paiement a été ajouté à votre solde. Choisissez à nouveau un forfait et payez avec le solde.';
+
+  @override
+  String get paymentRefunded => 'Remboursé';
+
+  @override
+  String get paymentCardRefund => 'Remboursement sur la carte';
+
+  @override
+  String get paymentOrderTitle => 'Achat d’eSIM';
+
+  @override
+  String get orderTopUpTitle => 'Recharge du solde';
+
+  @override
+  String get onboardingLandedTitle => 'Vous êtes arrivé.\nPas Internet.';
+
+  @override
+  String get onboardingLandedBody =>
+      'La carte ne charge pas, impossible d’appeler un taxi et le Wi-Fi de l’aéroport redemande une inscription.';
+
+  @override
+  String get onboardingLandedAction => 'Du déjà-vu. Que faire ?';
+
+  @override
+  String get onboardingWhereTitle => 'On va où ?';
+
+  @override
+  String get onboardingWhereBody =>
+      'Plus de 200 pays et régions. Choisissez une destination et un forfait en quelques gestes.';
+
+  @override
+  String get onboardingEsimTitle => 'Sans plastique.\nSans trombone.';
+
+  @override
+  String get onboardingEsimBody =>
+      'L’eSIM s’installe depuis l’app en quelques minutes. Le plus simple : chez vous, en Wi-Fi.';
+
+  @override
+  String get onboardingOnlineTitle => 'À peine atterri,\ndéjà connecté';
+
+  @override
+  String get onboardingOnlineBody =>
+      'Activez votre eSIM Waysim : cartes, messages et taxis fonctionnent aussitôt.';
+
+  @override
+  String get onboardingNext => 'Suivant';
+
+  @override
+  String get onboardingStart => 'C’est parti';
+
+  @override
+  String topUpStorePrice(String price) {
+    return 'Vous payez $price';
+  }
+
+  @override
+  String get topUpUnavailable =>
+      'Les recharges sont momentanément indisponibles. Réessayez plus tard.';
+
+  @override
+  String get achievements => 'Réussites';
+
+  @override
+  String get friends => 'Amis';
+
+  @override
+  String get myTickets => 'Mes billets';
+
+  @override
+  String levelLabel(int level) {
+    return 'Niveau $level';
+  }
+
+  @override
+  String coinsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pièces',
+      one: '$count pièce',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String seasonEnds(String date, String days) {
+    return 'Votre année se termine le $date. Temps restant : $days. Les niveaux repartiront ensuite.';
+  }
+
+  @override
+  String levelToNext(int level, int count) {
+    return 'eSIM restantes avant le niveau $level : $count';
+  }
+
+  @override
+  String get levelTop => 'Vous avez parcouru tout l’itinéraire';
+
+  @override
+  String levelNeed(int count) {
+    return 'eSIM à installer : $count';
+  }
+
+  @override
+  String get levelsTitle => 'Niveaux';
+
+  @override
+  String get ticketsEmpty =>
+      'Un billet apparaît quand vous installez une eSIM. Les billets ne sont jamais remis à zéro.';
+
+  @override
+  String get allTickets => 'Tous les billets';
+
+  @override
+  String get statTrips => 'Voyages';
+
+  @override
+  String get statData => 'Données';
+
+  @override
+  String get statDays => 'Jours connectés';
+
+  @override
+  String get rulesTitle => 'Ce qui compte';
+
+  @override
+  String ruleLevel(String price) {
+    return 'Les eSIM à partir de $price, achetées avec de l’argent et installées, comptent pour votre niveau.';
+  }
+
+  @override
+  String ruleGift(String price, String coins) {
+    return 'Quand un ami installe votre cadeau à partir de $price : $coins.';
+  }
+
+  @override
+  String ruleInvite(String price, String inviter, String invitee, int count) {
+    return 'Ami invité, après sa première eSIM à partir de $price : $inviter pour vous, $invitee pour lui. Invitations récompensées par an : $count.';
+  }
+
+  @override
+  String ruleCountry(String price, String coins) {
+    return 'Après le dernier niveau, une eSIM à partir de $price pour un nouveau pays rapporte $coins. Chaque pays une fois par an.';
+  }
+
+  @override
+  String ruleCoins(String price) {
+    return '1 pièce = $price. Les pièces servent uniquement aux eSIM : ni retrait ni transfert.';
+  }
+
+  @override
+  String get ruleOrder =>
+      'Une commande payée avec des pièces ne compte pas pour votre niveau et ne rapporte pas de pièces.';
+
+  @override
+  String get ruleRefund =>
+      'En cas de remboursement, les pièces dépensées reviennent et les récompenses de cette eSIM sont reprises.';
+
+  @override
+  String get ruleReset =>
+      'Les niveaux repartent une fois par an. Pièces et billets restent.';
+
+  @override
+  String get coinHistory => 'Historique';
+
+  @override
+  String get coinHistoryEmpty => 'Pas encore de pièces';
+
+  @override
+  String get coinSpend => 'Dépenser pour une eSIM';
+
+  @override
+  String get coinKindLevel => 'Nouveau niveau';
+
+  @override
+  String get coinKindGift => 'Cadeau installé';
+
+  @override
+  String get coinKindReferral => 'Invitation';
+
+  @override
+  String get coinKindCountry => 'Nouveau pays';
+
+  @override
+  String get coinKindSpend => 'Payé en pièces';
+
+  @override
+  String get coinKindReturn => 'Pièces rendues';
+
+  @override
+  String get coinKindClawback => 'Récompense reprise';
+
+  @override
+  String get coinKindAdjustment => 'Ajustement';
+
+  @override
+  String get yourFriendId => 'Votre ID pour vos amis';
+
+  @override
+  String get addFriend => 'Ajouter un ami';
+
+  @override
+  String get friendIdHint =>
+      'Saisissez l’ID de votre ami. Il figure en haut de son profil.';
+
+  @override
+  String get friendIdField => 'ID de l’ami';
+
+  @override
+  String get actionFind => 'Rechercher';
+
+  @override
+  String get friendNotFound => 'Cet ID n’existe pas. Vérifiez et réessayez.';
+
+  @override
+  String get sendRequest => 'Envoyer la demande';
+
+  @override
+  String get requestSent => 'Demande envoyée';
+
+  @override
+  String get friendRequestIncoming => 'souhaite vous ajouter à ses amis';
+
+  @override
+  String get alreadyFriends => 'Vous êtes déjà amis';
+
+  @override
+  String get thisIsYou => 'C’est votre propre ID';
+
+  @override
+  String get actionAccept => 'Accepter';
+
+  @override
+  String get actionDecline => 'Refuser';
+
+  @override
+  String get actionCancelRequest => 'Annuler la demande';
+
+  @override
+  String get friendsEmptyTitle => 'Voyagez ensemble';
+
+  @override
+  String get friendsEmptyBody =>
+      'Ajoutez des amis par ID, voyez leurs niveaux et offrez-leur des eSIM.';
+
+  @override
+  String get friendRemove => 'Retirer des amis';
+
+  @override
+  String get friendBlock => 'Bloquer';
+
+  @override
+  String get friendUnblock => 'Débloquer';
+
+  @override
+  String friendRemoveBody(String name) {
+    return '$name disparaîtra de vos amis.';
+  }
+
+  @override
+  String friendBlockBody(String name) {
+    return '$name ne pourra plus vous envoyer de demandes ni de cadeaux.';
+  }
+
+  @override
+  String get blockedTitle => 'Bloqués';
+
+  @override
+  String get blockedEmpty => 'Vous n’avez bloqué personne';
+
+  @override
+  String get giveEsim => 'Offrir une eSIM';
+
+  @override
+  String get myGifts => 'Mes cadeaux';
+
+  @override
+  String get giftsSent => 'Envoyés';
+
+  @override
+  String get giftsReceived => 'Reçus';
+
+  @override
+  String get giftsEmpty => 'Pas encore de cadeaux';
+
+  @override
+  String giftTo(String name) {
+    return 'pour $name';
+  }
+
+  @override
+  String giftFrom(String name) {
+    return 'Cadeau de $name';
+  }
+
+  @override
+  String get giftStatusPending => 'En attente';
+
+  @override
+  String giftSentYou(String name) {
+    return '$name vous offre un cadeau';
+  }
+
+  @override
+  String get giftOpen => 'Ouvrir le cadeau';
+
+  @override
+  String get giftDaysStart =>
+      'Les jours commencent quand vous vous connectez sur place.';
+
+  @override
+  String giftCoinsWhenInstalled(String coins, String name) {
+    return '$coins quand $name l’installera';
+  }
+
+  @override
+  String get giftOnTheWay => 'Le cadeau est en route';
+
+  @override
+  String giftNotified(String name) {
+    return '$name vient d’être averti.';
+  }
+
+  @override
+  String giftSentTo(String name) {
+    return 'Cadeau pour $name envoyé';
+  }
+
+  @override
+  String get someFriend => 'un ami';
+
+  @override
+  String get checkoutForFriend => 'Cette eSIM est pour un ami';
+
+  @override
+  String get checkoutOneMore => 'Une de plus pour un ami';
+
+  @override
+  String get checkoutChooseFriend => 'Choisissez un ami';
+
+  @override
+  String get checkoutNoFriends =>
+      'Ajoutez d’abord un ami pour envoyer un cadeau.';
+
+  @override
+  String giftPaper(int number) {
+    return 'Papier cadeau $number';
+  }
+
+  @override
+  String get giftMessage => 'Ajouter un mot';
+
+  @override
+  String checkoutUseCoins(int count) {
+    return 'Utiliser des pièces : $count';
+  }
+
+  @override
+  String checkoutCoinsCover(String value, String price) {
+    return 'Couvre $value sur $price';
+  }
+
+  @override
+  String get checkoutYourEsim => 'Votre eSIM';
+
+  @override
+  String checkoutGiftLine(String name) {
+    return 'Cadeau pour $name';
+  }
+
+  @override
+  String get checkoutToPay => 'À payer';
+
+  @override
+  String checkoutPayCoins(int count) {
+    return 'Payer en pièces : $count';
+  }
+
+  @override
+  String checkoutNoEsim(String name) {
+    return 'Le téléphone de $name ne prend peut-être pas en charge l’eSIM.';
+  }
+
+  @override
+  String get checkoutLevelStep => '+1 pour votre niveau après installation';
+
+  @override
+  String get checkoutTooCheap =>
+      'Cette eSIM est trop peu chère pour compter pour les niveaux et les pièces';
+
+  @override
+  String get errorNotFriends =>
+      'Vous ne pouvez offrir des cadeaux qu’à vos amis.';
+
+  @override
+  String get errorFriendBlocked => 'Cette personne est bloquée.';
+
+  @override
+  String get errorFriendLimit => 'Vous avez atteint la limite d’amis.';
+
+  @override
+  String get errorGiftUnavailable => 'Ce cadeau n’est pas disponible.';
+
+  @override
+  String get errorInsufficientCoins => 'Pas assez de Way Coin.';
+
+  @override
+  String eventLevelUpBody(String name) {
+    return 'Vous êtes désormais : $name.';
+  }
+
+  @override
+  String eventTicket(String name) {
+    return 'Nouveau billet : $name';
+  }
+
+  @override
+  String eventGiftInstalled(String name) {
+    return '$name a installé votre cadeau';
+  }
+
+  @override
+  String eventCoinBalance(String coins) {
+    return 'Vous avez maintenant $coins.';
+  }
+
+  @override
+  String get eventSeasonTitle => 'Nouvelle année, nouvel itinéraire';
+
+  @override
+  String eventSeasonBody(int level) {
+    return 'Vous avez terminé au niveau $level. Les niveaux et les récompenses repartent.';
+  }
+
+  @override
+  String get eventSeasonKeep => 'Vos pièces et billets restent.';
+
+  @override
+  String referralCoinsHero(String coins) {
+    return '$coins pour un ami';
+  }
+
+  @override
+  String referralCoinsBody(String coins, String price) {
+    return 'Votre ami reçoit $coins. Vous les recevez tous deux après l’installation de sa première eSIM à partir de $price.';
+  }
+
+  @override
+  String referralCoinsLimit(int count) {
+    return 'Invitations récompensées par an : $count';
+  }
+
+  @override
+  String get scanQr => 'Scanner un code QR';
+
+  @override
+  String get scanQrNoCamera =>
+      'Pas d’accès à l’appareil photo. Autorisez-le dans les réglages du téléphone ou saisissez l’ID.';
+
+  @override
+  String get friendQrHint => 'Votre ami peut scanner ce code pour vous ajouter';
+
+  @override
+  String get photoTitle => 'Photo de profil';
+
+  @override
+  String get photoVisible => 'Vos amis la voient.';
+
+  @override
+  String get photoChoose => 'Choisir une photo';
+
+  @override
+  String get photoRemove => 'Supprimer la photo';
+
+  @override
+  String get photoFailed =>
+      'Impossible d’ouvrir la photo. Essayez-en une autre.';
 }

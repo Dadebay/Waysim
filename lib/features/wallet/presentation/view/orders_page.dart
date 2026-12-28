@@ -176,7 +176,11 @@ class _ActivityTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title?.isNotEmpty == true ? title! : l10n.ordersTabActivity,
+                    title?.isNotEmpty == true
+                        ? title!
+                        : entry['kind'] == 'card_refund'
+                        ? l10n.paymentCardRefund
+                        : l10n.ordersTabActivity,
                     style: context.text.bodyMed.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -260,7 +264,7 @@ class _OrderList extends StatelessWidget {
                     onTap: () async {
                       final order = data[i];
                       await context.push(
-                        order.method != null
+                        order.payment != null
                             ? AppRoute.paymentDetail.withParams({
                                 'id': order.id ?? order.number,
                               })
@@ -344,10 +348,11 @@ class _OrderTile extends StatelessWidget {
 
   String _title(AppLocalizations l10n) {
     if (order.serverTitle?.isNotEmpty == true) return order.serverTitle!;
-    if (order.type == OrderType.topUp && order.method != null) {
-      return order.method == TopUpMethod.paypal
-          ? l10n.orderTopUpPaypal
-          : l10n.orderTopUpCrypto;
+    if (order.payment case final payment?) {
+      final title = payment.isOrder
+          ? l10n.paymentOrderTitle
+          : l10n.orderTopUpTitle;
+      return payment.card == null ? title : '$title · ${payment.card}';
     }
     final place = order.nameFor(l10n.localeName);
     final size = order.volumeBytes == null
@@ -365,7 +370,7 @@ class _OrderTile extends StatelessWidget {
     final failed = order.outcome == OrderOutcome.failedRefunded;
     final credit =
         order.type == OrderType.topUp &&
-        order.method != null &&
+        order.payment?.isOrder == false &&
         order.outcome == OrderOutcome.completed;
 
     return InkWell(
@@ -385,6 +390,20 @@ class _OrderTile extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
+                  if (order.isGift || order.coinsSpent > 0)
+                    Text(
+                      [
+                        if (order.isGift)
+                          l10n.checkoutGiftLine(
+                            order.gift?.to?.nickname ?? l10n.someFriend,
+                          ),
+                        if (order.coinsSpent > 0)
+                          '−${l10n.coinsCount(order.coinsSpent)}',
+                      ].join(' · '),
+                      style: context.text.caption.copyWith(
+                        color: c.textSecondary,
+                      ),
+                    ),
                   const SizedBox(height: 2),
                   Text(
                     l10n.orderNumberDate(
@@ -404,10 +423,10 @@ class _OrderTile extends StatelessWidget {
               children: [
                 Text(
                   credit
-                      ? '+${order.amount.format()}'
+                      ? '+${order.charged.format()}'
                       : order.outcome != OrderOutcome.completed
-                      ? order.amount.format()
-                      : '−${order.amount.format()}',
+                      ? order.charged.format()
+                      : '−${order.charged.format()}',
                   style: context.text.bodyMed.copyWith(
                     fontWeight: FontWeight.w700,
                     color: credit ? c.success : null,
@@ -424,6 +443,7 @@ class _OrderTile extends StatelessWidget {
                       OrderOutcome.pending => l10n.paymentPending,
                       OrderOutcome.processing => l10n.statusProvisioning,
                       OrderOutcome.review => l10n.paymentReview,
+                      OrderOutcome.refunded => l10n.paymentRefunded,
                       OrderOutcome.failed => l10n.statusFailed,
                     },
                     textAlign: TextAlign.end,

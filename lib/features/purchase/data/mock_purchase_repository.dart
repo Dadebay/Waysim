@@ -9,13 +9,21 @@ class MockPurchaseRepository implements PurchaseRepository {
   final MockBackend _backend;
 
   @override
+  Future<Result<OrderQuote>> quote({
+    required String packageId,
+    int? days,
+    OrderExtras extras = const OrderExtras(),
+  }) => _backend.quote(packageId, extras);
+
+  @override
   Future<Result<PurchaseReceipt>> buy({
     required String packageId,
     required String idempotencyKey,
     required Money expectedPrice,
     int? days,
+    OrderExtras extras = const OrderExtras(),
     bool Function()? cancelled,
-  }) => _backend.buy(packageId, idempotencyKey, expectedPrice);
+  }) => _backend.buy(packageId, idempotencyKey, expectedPrice, extras: extras);
 
   @override
   Future<Result<PurchaseReceipt>> topUp({

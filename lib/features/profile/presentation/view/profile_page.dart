@@ -17,6 +17,10 @@ import '../../../../core/widgets/app_hero.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../../core/di/injector.dart';
+import '../../../friends/domain/repositories/friends_repository.dart';
+import '../../../rewards/presentation/widgets/rewards_widgets.dart';
+import '../widgets/avatar_button.dart';
 import '../../../config/presentation/cubit/config_cubit.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
 
@@ -336,6 +340,7 @@ class _SignedIn extends StatelessWidget {
     final initial = (user.name?.isNotEmpty ?? false)
         ? user.name!.characters.first.toUpperCase()
         : user.email.characters.first.toUpperCase();
+    final rewards = user.rewards;
 
     return ColoredBox(
       key: const ValueKey('profile-background'),
@@ -346,19 +351,22 @@ class _SignedIn extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
           Row(
             children: [
-              Container(
-                width: 56,
-                height: 56,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: c.primarySubtle,
-                  shape: BoxShape.circle,
+              if (rewards.enabled)
+                AvatarButton(user: user)
+              else
+                Container(
+                  width: 56,
+                  height: 56,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: c.primarySubtle,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    initial,
+                    style: context.text.h2.copyWith(color: c.link),
+                  ),
                 ),
-                child: Text(
-                  initial,
-                  style: context.text.h2.copyWith(color: c.link),
-                ),
-              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -390,6 +398,27 @@ class _SignedIn extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xl),
           _BalanceCard(balance: balance),
+          if (rewards.enabled) ...[
+            const SizedBox(height: AppSpacing.lg),
+            _ProfileMenuGroup(
+              key: const ValueKey('profile-rewards-menu'),
+              rows: [
+                _ProfileRow(
+                  icon: AppIcons.sparkles,
+                  label: l10n.achievements,
+                  trailing: _Pill(l10n.levelLabel(rewards.level)),
+                  onTap: () => context.push(AppRoute.achievements.path),
+                ),
+                _ProfileRow(
+                  icon: AppIcons.wallet,
+                  leading: const CoinIcon(size: 30),
+                  label: l10n.coinsCount(rewards.coinBalance),
+                  onTap: () => context.push(AppRoute.coins.path),
+                ),
+                const _FriendsRow(),
+              ],
+            ),
+          ],
           const SizedBox(height: AppSpacing.lg),
           _ProfileMenuGroup(
             key: const ValueKey('profile-account-menu'),
@@ -403,9 +432,12 @@ class _SignedIn extends StatelessWidget {
                 _ProfileRow(
                   icon: AppIcons.gift,
                   label: l10n.inviteFriends,
-                  trailing: _Pill(
-                    '+${Money(config.referralRewardCents).format(withCents: config.referralRewardCents % 100 != 0)}',
-                  ),
+                  // The money bonus is not paid while Way Coin is on.
+                  trailing: rewards.enabled
+                      ? null
+                      : _Pill(
+                          '+${Money(config.referralRewardCents).format(withCents: config.referralRewardCents % 100 != 0)}',
+                        ),
                   onTap: () => context.push(AppRoute.referral.path),
                 ),
               _ProfileRow(
@@ -453,6 +485,41 @@ class _SignedIn extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Friends, with the number of requests that wait for an answer.
+class _FriendsRow extends StatefulWidget {
+  const _FriendsRow();
+
+  @override
+  State<_FriendsRow> createState() => _FriendsRowState();
+}
+
+class _FriendsRowState extends State<_FriendsRow> {
+  int _requests = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final overview = (await getIt<FriendsRepository>().overview()).dataOrNull;
+    if (!mounted || overview == null) return;
+    setState(() => _requests = overview.incoming.length);
+  }
+
+  @override
+  Widget build(BuildContext context) => _ProfileRow(
+    icon: AppIcons.profile,
+    label: context.l10n.friends,
+    trailing: _requests == 0 ? null : _Pill('$_requests'),
+    onTap: () async {
+      await context.push(AppRoute.friends.path);
+      await _load();
+    },
+  );
 }
 
 class _SignOutDialog extends StatelessWidget {
@@ -589,7 +656,7 @@ class _IdChip extends StatelessWidget {
           }
         },
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             child: Row(
@@ -775,9 +842,13 @@ class _ProfileRow extends StatelessWidget {
     this.danger = false,
     this.showChevron = true,
     this.heroTag,
+    this.leading,
   });
 
   final AppIconData icon;
+
+  /// Drawn in place of [icon].
+  final Widget? leading;
   final String label;
   final VoidCallback onTap;
   final Widget? trailing;
@@ -800,20 +871,21 @@ class _ProfileRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Container(
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(
-                  color: danger ? c.errorSubtle : c.primarySubtle,
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
-                alignment: Alignment.center,
-                child: HugeIcon(
-                  icon: icon,
-                  size: 18,
-                  color: danger ? c.error : c.primary,
-                ),
-              ),
+              leading ??
+                  Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: danger ? c.errorSubtle : c.primarySubtle,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                    alignment: Alignment.center,
+                    child: HugeIcon(
+                      icon: icon,
+                      size: 18,
+                      color: danger ? c.error : c.primary,
+                    ),
+                  ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: heroTag == null

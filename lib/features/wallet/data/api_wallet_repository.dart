@@ -1,11 +1,10 @@
-import '../../../core/error/exceptions.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_helpers.dart';
 import '../../../core/network/api_response.dart';
 import '../../../core/utils/formatters/money.dart';
 import '../../../core/utils/app_logger.dart';
 import '../../../core/utils/result.dart';
-import '../../../core/utils/safe_url.dart';
+import '../../friends/data/api_friends_repository.dart';
 import '../domain/entities/wallet_entities.dart';
 import '../domain/repositories/wallet_repository.dart';
 
@@ -20,91 +19,11 @@ class ApiWalletRepository implements WalletRepository {
   );
 
   @override
-  Future<Result<WalletOptions>> options() => apiResult(() async {
-    final wallet = asMap(await api.get('/v1/wallet'));
-    final limits = wallet.mapOrNull('limits') ?? {};
-    final methodRows = parseList(
-      await api.get('/v1/payments/methods'),
-      (j) => j,
-    );
-    final methods = methodRows
-        .where((j) => j.boolVal('enabled'))
-        .map(
-          (j) => switch (j.str('provider')) {
-            'crypto' => TopUpMethod.crypto,
-            'paypal' => TopUpMethod.paypal,
-            _ => null,
-          },
-        )
-        .whereType<TopUpMethod>()
-        .toList();
-    final currencies = methods.contains(TopUpMethod.crypto)
-        ? _cryptoOptions(asMap(await api.get('/v1/payments/crypto/currencies')))
-        : <CryptoOption>[];
-    final pendingId = wallet.mapOrNull('pendingPayment')?.strOrNull('id');
-    final pending = pendingId == null
-        ? null
-        : paymentFromApi(
-            asMap(
-              await api.get('/v1/payments/${Uri.encodeComponent(pendingId)}'),
-            ),
-          );
-    return WalletOptions(
-      minCents: limits.intVal('minCents', 100),
-      maxCents: limits.intVal('maxCents', 50000),
-      methods: methods,
-      currencies: currencies,
-      pending: pending,
-    );
-  });
-
-  @override
-  Future<Result<TopUpSession>> createTopUp({
-    required Money amount,
-    required TopUpMethod method,
-    required String idempotencyKey,
-    String? coin,
-    String? network,
-    String? payCurrency,
-  }) => apiResult(() async {
-    if (method == TopUpMethod.crypto &&
-        (payCurrency == null || payCurrency.isEmpty)) {
-      throw const ParsingException('A server-provided currency is required');
-    }
-    return paymentFromApi(
-      asMap(
-        await api.post(
-          '/v1/payments',
-          headers: {'Idempotency-Key': idempotencyKey},
-          data: {
-            'amountCents': amount.cents,
-            'provider': method.name,
-            if (method == TopUpMethod.crypto) 'payCurrency': payCurrency,
-          },
-        ),
-      ),
-    );
-  });
-
-  @override
   Future<Result<TopUpSession>> payment(String id) => apiResult(
     () async => paymentFromApi(
       asMap(await api.get('/v1/payments/${Uri.encodeComponent(id)}')),
     ),
   );
-  @override
-  Future<Result<TopUpProgress>> topUpProgress(String sessionId) =>
-      apiResult(() async {
-        final j = asMap(
-          await api.get('/v1/payments/${Uri.encodeComponent(sessionId)}'),
-        );
-        return TopUpProgress(
-          paymentStatus(j.str('status')),
-          creditedAmount: j.intOrNull('creditedCents') == null
-              ? null
-              : Money(j.intVal('creditedCents')),
-        );
-      });
 
   @override
   Future<Result<List<WalletOrder>>> orders(OrderType type) => apiResult(
@@ -136,6 +55,8 @@ class ApiWalletRepository implements WalletRepository {
 
 WalletOrder walletOrderFromApi(Map<String, dynamic> j, OrderType type) {
   final payment = type == OrderType.topUp;
+  final cash = j.intOrNull('cashCents');
+  final gift = j.mapOrNull('gift');
   return WalletOrder(
     number: '${j['publicNo']}',
     id: j.strOrNull('id'),
@@ -146,17 +67,19 @@ WalletOrder walletOrderFromApi(Map<String, dynamic> j, OrderType type) {
     type: type,
     outcome: switch (j.str('status')) {
       'done' || 'credited' => OrderOutcome.completed,
-      'failed_refunded' || 'refunded' => OrderOutcome.failedRefunded,
+      'failed_refunded' => OrderOutcome.failedRefunded,
+      'refunded' => OrderOutcome.refunded,
       'pending' || 'confirming' => OrderOutcome.pending,
       'processing' => OrderOutcome.processing,
       'review_underpaid' ||
       'review_overpaid' ||
-      'review_late' => OrderOutcome.review,
-      'failed' => OrderOutcome.failed,
+      'review_late' ||
+      'disputed' => OrderOutcome.review,
+      'failed' || 'expired' || 'cancelled' => OrderOutcome.failed,
       _ => OrderOutcome.processing,
     },
     amount: Money(
-      payment && j.str('status') == 'credited'
+      payment && j.str('status') == 'credited' && j.str('purpose') != 'order'
           ? j.intVal('creditedCents', j.intVal('amountCents'))
           : j.intVal('amountCents'),
     ),
@@ -165,11 +88,18 @@ WalletOrder walletOrderFromApi(Map<String, dynamic> j, OrderType type) {
     destinationNames: {'en': j.str('title')},
     serverTitle: payment ? null : j.str('title'),
     addOn: j.str('kind') == 'topup',
-    method: payment
-        ? (j.str('provider') == 'paypal'
-              ? TopUpMethod.paypal
-              : TopUpMethod.crypto)
-        : null,
+    payment: payment ? _paymentInfo(j) : null,
+    coinsSpent: j.intVal('coinsSpent'),
+    cash: cash == null ? null : Money(cash),
+    isGift: j.str('kind') == 'gift',
+    gift: gift == null
+        ? null
+        : OrderGift(
+            to: personOrNull(gift.mapOrNull('to')),
+            wrap: gift.strOrNull('wrap'),
+            message: gift.strOrNull('message'),
+            status: giftStatus(gift.str('status')),
+          ),
   );
 }
 
@@ -180,18 +110,17 @@ TopUpStatus paymentStatus(String status) => switch (status) {
   'credited' => TopUpStatus.credited,
   'review_underpaid' ||
   'review_overpaid' ||
-  'review_late' => TopUpStatus.review,
+  'review_late' ||
+  'disputed' => TopUpStatus.review,
   'expired' => TopUpStatus.expired,
-  'failed' => TopUpStatus.failed,
+  'refunded' => TopUpStatus.refunded,
+  'failed' || 'cancelled' => TopUpStatus.failed,
   _ => TopUpStatus.processing,
 };
 
 TopUpSession paymentFromApi(Map<String, dynamic> j) {
-  final c = j.mapOrNull('crypto');
-  final expiry = j.dateOrNull('expiresAt');
-  if (c != null && expiry == null) {
-    throw const ParsingException('Missing invoice expiry');
-  }
+  final order = j.mapOrNull('order');
+  final credited = j.intOrNull('creditedCents');
   return TopUpSession(
     id: j.str('id'),
     publicNo: j.intOrNull('publicNo'),
@@ -199,52 +128,38 @@ TopUpSession paymentFromApi(Map<String, dynamic> j) {
     rawStatus: j.str('status'),
     createdAt: j.dateOrNull('createdAt'),
     creditedAt: j.dateOrNull('creditedAt'),
-    method: j.str('provider') == 'paypal'
-        ? TopUpMethod.paypal
-        : TopUpMethod.crypto,
-    checkoutUrl: safeHttpsUri(j.strOrNull('checkoutUrl')),
+    info: _paymentInfo(j),
     status: paymentStatus(j.str('status')),
-    creditedAmount: j.intOrNull('creditedCents') == null
-        ? null
-        : Money(j.intVal('creditedCents')),
-    crypto: c == null
-        ? null
-        : CryptoInvoice(
-            coin: c.str('coin'),
-            network: c.str('network'),
-            address: c.reqStr('payAddress'),
-            amountText: c.reqStr('payAmount'),
-            paidAmountText: c.strOrNull('paidAmount'),
-            providerStatus: c.strOrNull('providerStatus'),
-            feeCents: c.intOrNull('feeCents'),
-            totalCents: c.intOrNull('totalCents'),
-            txid: c.strOrNull('txid'),
-            rateText: c.strOrNull('rateUsd') == null
-                ? '—'
-                : "1 ${c.str('coin')} = \$${c.str('rateUsd')}",
-            expiresAt: expiry!,
-            requiredConfirmations: 0,
-            memo: c.strOrNull('payExtraId'),
-            qrValue: c.strOrNull('qrValue'),
-          ),
+    creditedAmount: credited == null ? null : Money(credited),
+    refunded: Money(j.intVal('refundedCents')),
+    orderId: order?.strOrNull('orderId'),
+    orderError: order?.mapOrNull('error')?.str('code', 'unknown'),
   );
 }
 
-List<CryptoOption> _cryptoOptions(Map<String, dynamic> json) {
-  CryptoOption option(Map<String, dynamic> j) => CryptoOption(
-    j.str('coin'),
-    j.str('network'),
-    code: j.str('code'),
-    minCents: j.intOrNull('minCents'),
-    logoUrl: j.strOrNull('logoUrl'),
-    feeOnTop: j.boolVal('feeOnTop'),
+PaymentInfo _paymentInfo(Map<String, dynamic> j) {
+  final method = j.mapOrNull('method');
+  final last4 = method?.strOrNull('last4');
+  final brand = method?.strOrNull('brand') ?? method?.strOrNull('type');
+  final wallet = switch (method?.strOrNull('wallet')) {
+    null => null,
+    'apple_pay' => 'Apple Pay',
+    'google_pay' => 'Google Pay',
+    final other => _titleCase(other),
+  };
+  final card = [
+    if (brand != null) _titleCase(brand),
+    if (last4 != null) '•••• $last4',
+  ].join(' ');
+  final text = [if (card.isNotEmpty) card, ?wallet].join(' · ');
+  return PaymentInfo(
+    card: text.isEmpty ? null : text,
+    isOrder: j.str('purpose') == 'order',
   );
-
-  final grouped = [
-    for (final coin in json.listOf('coins'))
-      for (final network in coin.listOf('networks')) option(network),
-  ];
-  return grouped.isNotEmpty
-      ? grouped
-      : json.listOf('currencies').map(option).toList();
 }
+
+String _titleCase(String value) => value
+    .split('_')
+    .where((word) => word.isNotEmpty)
+    .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
+    .join(' ');

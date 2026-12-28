@@ -49,8 +49,10 @@ class ApiEsimRepository implements EsimRepository {
     final total = usage.intOrNull('totalBytes');
     final region = package.str('directionKind') == 'region';
     final name = direction.str('name', j.str('title'));
+    final gift = j.mapOrNull('gift');
     return Esim(
       id: j.str('id'),
+      gift: gift == null ? null : EsimGift.fromJson(gift),
       destinationCode: package.str('locationCode'),
       destinationNames: {language: name, 'en': name},
       kind: total == null ? PackageKind.unlimited : PackageKind.limited,

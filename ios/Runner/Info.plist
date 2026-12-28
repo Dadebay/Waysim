@@ -21,6 +21,20 @@
 		<string>ru</string>
 		<string>es</string>
 		<string>fr</string>
+		<string>da</string>
+		<string>de</string>
+		<string>fi</string>
+		<string>it</string>
+		<string>ja</string>
+		<string>ko</string>
+		<string>nb</string>
+		<string>nl</string>
+		<string>pl</string>
+		<string>pt</string>
+		<string>sv</string>
+		<string>tr</string>
+		<string>uk</string>
+		<string>zh-Hant</string>
 	</array>
 	<key>CFBundleName</key>
 	<string>Waysim</string>
@@ -94,5 +108,9 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Waysim uses the camera to scan a friend's QR code.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Waysim uses the photo you choose as your profile picture.</string>
 </dict>
 </plist>

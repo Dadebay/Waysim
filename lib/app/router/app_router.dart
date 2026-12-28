@@ -18,6 +18,10 @@ import '../../features/catalog/presentation/view/package_link_page.dart';
 import '../../features/esim/presentation/view/esim_detail_page.dart';
 import '../../features/esim/presentation/view/esim_top_up_page.dart';
 import '../../features/esim/presentation/view/my_esim_page.dart';
+import '../../features/friends/presentation/view/friends_pages.dart';
+import '../../features/friends/presentation/view/gifts_pages.dart';
+import '../../features/rewards/presentation/view/rewards_pages.dart';
+import '../../features/rewards/presentation/widgets/rewards_widgets.dart';
 import '../../features/gallery/presentation/view/gallery_page.dart';
 import '../../features/home/presentation/view/home_page.dart';
 import '../../features/legal/domain/entities/legal_document.dart';
@@ -37,6 +41,21 @@ import '../view/home_shell.dart';
 import 'app_routes.dart';
 
 abstract final class AppRouter {
+  static final _programRoutes = <(AppRoute, Widget Function(GoRouterState))>[
+    (AppRoute.achievements, (_) => const AchievementsPage()),
+    (AppRoute.tickets, (_) => const TicketsPage()),
+    (AppRoute.coins, (_) => const CoinsPage()),
+    (AppRoute.friends, (_) => const FriendsPage()),
+    (
+      AppRoute.addFriend,
+      (state) => AddFriendPage(id: state.uri.queryParameters['id']),
+    ),
+    (AppRoute.blocked, (_) => const BlockedPage()),
+    (AppRoute.friend, (state) => FriendPage(id: state.pathParameters['id']!)),
+    (AppRoute.gifts, (_) => const GiftsPage()),
+    (AppRoute.gift, (state) => GiftPage(id: state.pathParameters['id']!)),
+  ];
+
   static GoRouter create() => GoRouter(
     navigatorKey: GlobalKey<NavigatorState>(debugLabel: 'root'),
     initialLocation: AppEnvironment.initialRoute,
@@ -65,8 +84,9 @@ abstract final class AppRouter {
       ),
       GoRoute(
         path: '/payment/:id',
-        redirect: (_, state) =>
-            '${AppRoute.balanceTopUp.path}?paymentId=${Uri.encodeComponent(state.pathParameters["id"]!)}',
+        redirect: (_, state) => AppRoute.paymentDetail.withParams({
+          'id': state.pathParameters['id']!,
+        }),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(navigationShell: shell),
@@ -163,7 +183,6 @@ abstract final class AppRouter {
         name: AppRoute.balanceTopUp.routeName,
         builder: (_, state) => BalanceTopUpPage(
           initialCents: state.extra is int ? state.extra! as int : null,
-          paymentId: state.uri.queryParameters['paymentId'],
         ),
       ),
       GoRoute(
@@ -197,6 +216,12 @@ abstract final class AppRouter {
         name: AppRoute.referral.routeName,
         builder: (_, _) => const ReferralPage(),
       ),
+      for (final (route, builder) in _programRoutes)
+        GoRoute(
+          path: route.path,
+          name: route.routeName,
+          builder: (_, state) => RewardsGate(child: builder(state)),
+        ),
       GoRoute(
         path: AppRoute.devices.path,
         name: AppRoute.devices.routeName,

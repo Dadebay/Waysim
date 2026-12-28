@@ -9,7 +9,14 @@ extension FailureLocalizer on Failure {
     UnauthorizedFailure() => l10n.errorUnauthorized,
     NotFoundFailure() => l10n.errorNotFound,
     ServerFailure() => l10n.errorServer,
-    ApiFailure(code: ApiCodes.maintenance) => l10n.errorMaintenance,
+    ApiFailure(code: ApiCodes.maintenance || ApiCodes.paymentsUnavailable) =>
+      l10n.errorMaintenance,
+    ApiFailure(code: ApiCodes.notFriends) => l10n.errorNotFriends,
+    ApiFailure(code: ApiCodes.friendBlocked) => l10n.errorFriendBlocked,
+    ApiFailure(code: ApiCodes.friendLimit) => l10n.errorFriendLimit,
+    ApiFailure(code: ApiCodes.giftUnavailable) => l10n.errorGiftUnavailable,
+    ApiFailure(code: ApiCodes.insufficientCoins) => l10n.errorInsufficientCoins,
+    ApiFailure(code: ApiCodes.cardFailed) => l10n.cardFailedBody,
     ApiFailure(code: ApiCodes.packageUnavailable) =>
       l10n.errorPackageUnavailable,
     ApiFailure(code: 'invite_code_invalid') => l10n.inviteCodeInvalid,

@@ -54,9 +54,8 @@ void main() {
     tester,
   ) async {
     final wallet = _Wallet();
-    getIt
-      ..unregister<WalletRepository>()
-      ..registerSingleton<WalletRepository>(wallet);
+    await getIt.unregister<WalletRepository>();
+    getIt.registerSingleton<WalletRepository>(wallet);
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
@@ -80,9 +79,8 @@ void main() {
 
   testWidgets('each empty orders tab shows its illustration', (tester) async {
     final wallet = _EmptyWallet();
-    getIt
-      ..unregister<WalletRepository>()
-      ..registerSingleton<WalletRepository>(wallet);
+    await getIt.unregister<WalletRepository>();
+    getIt.registerSingleton<WalletRepository>(wallet);
 
     Widget app(ThemeMode mode) => MaterialApp(
       theme: AppTheme.light,
@@ -140,9 +138,8 @@ void main() {
     tester,
   ) async {
     final wallet = _PaymentWallet();
-    getIt
-      ..unregister<WalletRepository>()
-      ..registerSingleton<WalletRepository>(wallet);
+    await getIt.unregister<WalletRepository>();
+    getIt.registerSingleton<WalletRepository>(wallet);
     final router = GoRouter(
       initialLocation: '/orders',
       routes: [
@@ -172,12 +169,8 @@ void main() {
 
     expect(wallet.paymentIds, ['58008']);
     expect(find.text('Payment details'), findsOneWidget);
-    expect(find.text('4.99 USDT'), findsOneWidget);
-    expect(find.text('1.02803431 USDT'), findsOneWidget);
-    expect(find.text('Payment fee'), findsOneWidget);
-    expect(find.text(r'$0.03'), findsOneWidget);
+    expect(find.text('Visa •••• 4242'), findsOneWidget);
     expect(find.text('Payment under review'), findsOneWidget);
-    expect(find.textContaining('received more than requested'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
   });
@@ -186,9 +179,8 @@ void main() {
     tester,
   ) async {
     final wallet = _DetailWallet();
-    getIt
-      ..unregister<WalletRepository>()
-      ..registerSingleton<WalletRepository>(wallet);
+    await getIt.unregister<WalletRepository>();
+    getIt.registerSingleton<WalletRepository>(wallet);
     final router = GoRouter(
       initialLocation: '/orders',
       routes: [
@@ -307,7 +299,7 @@ class _PaymentWallet extends _Wallet {
             amount: const Money(100),
             createdAt: DateTime.utc(2026, 10, 22),
             destinationNames: const {},
-            method: TopUpMethod.crypto,
+            payment: const PaymentInfo(card: 'Visa •••• 4242'),
           ),
         ])
       : const Success([]);
@@ -315,27 +307,14 @@ class _PaymentWallet extends _Wallet {
   @override
   Future<Result<TopUpSession>> payment(String id) async {
     paymentIds.add(id);
-    return Success(
+    return const Success(
       TopUpSession(
         id: 'payment-id',
         publicNo: 58008,
-        method: TopUpMethod.crypto,
-        amount: const Money(100),
-        rawStatus: 'review_overpaid',
+        info: PaymentInfo(card: 'Visa •••• 4242'),
+        amount: Money(100),
+        rawStatus: 'review_late',
         status: TopUpStatus.review,
-        crypto: CryptoInvoice(
-          coin: 'USDT',
-          network: 'BEP-20',
-          address: 'payment-address',
-          amountText: '1.02803431',
-          paidAmountText: '4.99',
-          feeCents: 3,
-          totalCents: 103,
-          providerStatus: 'finished',
-          rateText: '1 USDT = \$1.00',
-          expiresAt: DateTime.utc(2026, 10, 23),
-          requiredConfirmations: 0,
-        ),
       ),
     );
   }

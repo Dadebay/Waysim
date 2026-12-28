@@ -5,10 +5,23 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_da.dart';
+import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
+import 'app_localizations_fi.dart';
 import 'app_localizations_fr.dart';
+import 'app_localizations_it.dart';
+import 'app_localizations_ja.dart';
+import 'app_localizations_ko.dart';
+import 'app_localizations_nb.dart';
+import 'app_localizations_nl.dart';
+import 'app_localizations_pl.dart';
+import 'app_localizations_pt.dart';
 import 'app_localizations_ru.dart';
+import 'app_localizations_sv.dart';
+import 'app_localizations_tr.dart';
+import 'app_localizations_uk.dart';
 import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
@@ -97,11 +110,25 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('da'),
+    Locale('de'),
     Locale('en'),
     Locale('es'),
+    Locale('fi'),
     Locale('fr'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('ko'),
+    Locale('nb'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
     Locale('ru'),
+    Locale('sv'),
+    Locale('tr'),
+    Locale('uk'),
     Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
   /// Brand name. Never translated.
@@ -1055,13 +1082,13 @@ abstract class AppLocalizations {
   /// No description provided for @howStep2Title.
   ///
   /// In en, this message translates to:
-  /// **'Pay from your balance'**
+  /// **'Pay for the plan'**
   String get howStep2Title;
 
   /// No description provided for @howStep2Body.
   ///
   /// In en, this message translates to:
-  /// **'Top up your balance with PayPal or crypto and buy a plan in one tap.'**
+  /// **'Pay by card or from your balance — it takes one tap.'**
   String get howStep2Body;
 
   /// No description provided for @howStep3Title.
@@ -1748,18 +1775,6 @@ abstract class AppLocalizations {
   /// **'Choose amount'**
   String get topUpChooseAmount;
 
-  /// No description provided for @topUpOtherAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Other amount'**
-  String get topUpOtherAmount;
-
-  /// No description provided for @topUpAmountHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Amount in USD'**
-  String get topUpAmountHint;
-
   /// No description provided for @topUpAmountInvalid.
   ///
   /// In en, this message translates to:
@@ -1771,66 +1786,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payment method'**
   String get topUpMethod;
-
-  /// No description provided for @topUpPaypalTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'PayPal'**
-  String get topUpPaypalTitle;
-
-  /// No description provided for @topUpPaypalBody.
-  ///
-  /// In en, this message translates to:
-  /// **'PayPal balance or card via PayPal'**
-  String get topUpPaypalBody;
-
-  /// No description provided for @topUpComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get topUpComingSoon;
-
-  /// No description provided for @topUpGooglePayTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Pay'**
-  String get topUpGooglePayTitle;
-
-  /// No description provided for @topUpApplePayTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Apple Pay'**
-  String get topUpApplePayTitle;
-
-  /// No description provided for @topUpBankCardTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Bank card'**
-  String get topUpBankCardTitle;
-
-  /// No description provided for @topUpCryptoTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Cryptocurrency'**
-  String get topUpCryptoTitle;
-
-  /// No description provided for @topUpCryptoBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a coin and network'**
-  String get topUpCryptoBody;
-
-  /// No description provided for @topUpMinimumLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Minimum top-up'**
-  String get topUpMinimumLabel;
-
-  /// No description provided for @topUpPaymentFeeIncluded.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment fee is included in the amount to send'**
-  String get topUpPaymentFeeIncluded;
 
   /// No description provided for @topUpNote.
   ///
@@ -1844,149 +1799,11 @@ abstract class AppLocalizations {
   /// **'Top up {amount}'**
   String topUpButton(String amount);
 
-  /// No description provided for @topUpPaypalWaitingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for PayPal'**
-  String get topUpPaypalWaitingTitle;
-
-  /// No description provided for @topUpPaypalWaitingBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete the payment in the PayPal window. This screen updates by itself.'**
-  String get topUpPaypalWaitingBody;
-
-  /// No description provided for @topUpReopenPaypal.
-  ///
-  /// In en, this message translates to:
-  /// **'Open PayPal again'**
-  String get topUpReopenPaypal;
-
-  /// No description provided for @cryptoTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay with crypto'**
-  String get cryptoTitle;
-
-  /// No description provided for @cryptoCoin.
-  ///
-  /// In en, this message translates to:
-  /// **'Coin'**
-  String get cryptoCoin;
-
-  /// No description provided for @cryptoNetwork.
-  ///
-  /// In en, this message translates to:
-  /// **'Network'**
-  String get cryptoNetwork;
-
-  /// No description provided for @cryptoWaitingPayment.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for payment'**
-  String get cryptoWaitingPayment;
-
-  /// No description provided for @cryptoStepWaiting.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting'**
-  String get cryptoStepWaiting;
-
-  /// No description provided for @cryptoStepConfirmations.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirmations'**
-  String get cryptoStepConfirmations;
-
-  /// No description provided for @cryptoStepCredited.
-  ///
-  /// In en, this message translates to:
-  /// **'Credited'**
-  String get cryptoStepCredited;
-
-  /// No description provided for @cryptoConfirmationsOf.
-  ///
-  /// In en, this message translates to:
-  /// **'{n} of {m}'**
-  String cryptoConfirmationsOf(int n, int m);
-
-  /// No description provided for @cryptoSendExactly.
-  ///
-  /// In en, this message translates to:
-  /// **'Send exactly'**
-  String get cryptoSendExactly;
-
-  /// No description provided for @cryptoToAddress.
-  ///
-  /// In en, this message translates to:
-  /// **'To address'**
-  String get cryptoToAddress;
-
-  /// No description provided for @cryptoRateLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Rate locked: {rate} · Top-up of {amount}'**
-  String cryptoRateLocked(String rate, String amount);
-
-  /// No description provided for @cryptoFeeOnTop.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} + {fee} fee = {total}'**
-  String cryptoFeeOnTop(String amount, String fee, String total);
-
   /// No description provided for @contactsTitle.
   ///
   /// In en, this message translates to:
   /// **'Contact us'**
   String get contactsTitle;
-
-  /// No description provided for @cryptoWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'Send only {coin} on the {network} network, the exact amount in one transaction. Add the wallet fee on top — the full amount must reach us.'**
-  String cryptoWarning(String coin, String network);
-
-  /// No description provided for @cryptoCloseNote.
-  ///
-  /// In en, this message translates to:
-  /// **'You can close this screen — we’ll send a notification when the payment is credited.'**
-  String get cryptoCloseNote;
-
-  /// No description provided for @cryptoChangeAmountAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Change amount'**
-  String get cryptoChangeAmountAction;
-
-  /// No description provided for @cryptoChangeAmountTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a different amount?'**
-  String get cryptoChangeAmountTitle;
-
-  /// No description provided for @cryptoChangeAmountBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This payment request stays active until its timer ends. If you already sent crypto, wait for this payment to finish. Otherwise, you can create a new payment request with a different amount.'**
-  String get cryptoChangeAmountBody;
-
-  /// No description provided for @cryptoChangeCurrencyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Change coin or network?'**
-  String get cryptoChangeCurrencyTitle;
-
-  /// No description provided for @cryptoChangeCurrencyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'A different coin or network needs a new payment address. The current payment request remains active until it expires. If you already sent crypto, wait for this payment to finish.'**
-  String get cryptoChangeCurrencyBody;
-
-  /// No description provided for @cryptoChangeCurrencyAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Create new payment'**
-  String get cryptoChangeCurrencyAction;
 
   /// No description provided for @topUpDoneTitle.
   ///
@@ -2015,7 +1832,7 @@ abstract class AppLocalizations {
   /// No description provided for @topUpExpiredBody.
   ///
   /// In en, this message translates to:
-  /// **'If you already sent the money, it will be credited after a check. Otherwise start again.'**
+  /// **'This payment wasn’t completed. Start again to pay.'**
   String get topUpExpiredBody;
 
   /// No description provided for @actionTryAgain.
@@ -2071,12 +1888,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payment details'**
   String get paymentDetailTitle;
-
-  /// No description provided for @paymentDetailBreakdown.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment breakdown'**
-  String get paymentDetailBreakdown;
 
   /// No description provided for @paymentDetailTransaction.
   ///
@@ -2198,48 +2009,6 @@ abstract class AppLocalizations {
   /// **'Created'**
   String get paymentDetailDate;
 
-  /// No description provided for @paymentDetailCurrency.
-  ///
-  /// In en, this message translates to:
-  /// **'Coin and network'**
-  String get paymentDetailCurrency;
-
-  /// No description provided for @paymentDetailExpected.
-  ///
-  /// In en, this message translates to:
-  /// **'Amount requested'**
-  String get paymentDetailExpected;
-
-  /// No description provided for @paymentDetailReceived.
-  ///
-  /// In en, this message translates to:
-  /// **'Amount received'**
-  String get paymentDetailReceived;
-
-  /// No description provided for @paymentDetailFee.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment fee'**
-  String get paymentDetailFee;
-
-  /// No description provided for @paymentDetailTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'Total in USD'**
-  String get paymentDetailTotal;
-
-  /// No description provided for @paymentDetailProviderStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'Provider status'**
-  String get paymentDetailProviderStatus;
-
-  /// No description provided for @paymentDetailTransactionId.
-  ///
-  /// In en, this message translates to:
-  /// **'Transaction ID'**
-  String get paymentDetailTransactionId;
-
   /// No description provided for @paymentDetailCredited.
   ///
   /// In en, this message translates to:
@@ -2258,35 +2027,11 @@ abstract class AppLocalizations {
   /// **'Payment ID'**
   String get paymentDetailId;
 
-  /// No description provided for @paymentDetailContinue.
-  ///
-  /// In en, this message translates to:
-  /// **'View payment instructions'**
-  String get paymentDetailContinue;
-
   /// No description provided for @paymentDetailReview.
   ///
   /// In en, this message translates to:
   /// **'This payment needs a manual review before the balance can be updated.'**
   String get paymentDetailReview;
-
-  /// No description provided for @paymentDetailOverpaid.
-  ///
-  /// In en, this message translates to:
-  /// **'The payment provider received more than requested. Support will review the payment before updating your balance.'**
-  String get paymentDetailOverpaid;
-
-  /// No description provided for @paymentDetailUnderpaid.
-  ///
-  /// In en, this message translates to:
-  /// **'The payment provider received less than requested. Support will review the payment before updating your balance.'**
-  String get paymentDetailUnderpaid;
-
-  /// No description provided for @paymentDetailLate.
-  ///
-  /// In en, this message translates to:
-  /// **'The payment arrived after the payment window ended. Support will review it before updating your balance.'**
-  String get paymentDetailLate;
 
   /// No description provided for @orderNumberDate.
   ///
@@ -2311,18 +2056,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Package top-up · {place} +{plan}'**
   String orderAddOnTitle(String place, String plan);
-
-  /// No description provided for @orderTopUpPaypal.
-  ///
-  /// In en, this message translates to:
-  /// **'Balance top-up · PayPal'**
-  String get orderTopUpPaypal;
-
-  /// No description provided for @orderTopUpCrypto.
-  ///
-  /// In en, this message translates to:
-  /// **'Balance top-up · Crypto'**
-  String get orderTopUpCrypto;
 
   /// No description provided for @referralTitle.
   ///
@@ -2666,12 +2399,6 @@ abstract class AppLocalizations {
   /// **'Pending'**
   String get paymentPending;
 
-  /// No description provided for @paymentMemo.
-  ///
-  /// In en, this message translates to:
-  /// **'Memo / destination tag'**
-  String get paymentMemo;
-
   /// No description provided for @supportTeam.
   ///
   /// In en, this message translates to:
@@ -2705,7 +2432,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentFailedBody.
   ///
   /// In en, this message translates to:
-  /// **'This payment did not complete. Contact support if you already sent funds.'**
+  /// **'This payment did not complete. Contact support if you were charged.'**
   String get paymentFailedBody;
 
   /// No description provided for @activationOnInstall.
@@ -2953,6 +2680,816 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opens your phone’s Settings.'**
   String get installOpenSettingsHint;
+
+  /// No description provided for @cardWaitingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirming your payment'**
+  String get cardWaitingTitle;
+
+  /// No description provided for @cardWaitingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This usually takes a few seconds. The screen updates by itself.'**
+  String get cardWaitingBody;
+
+  /// No description provided for @cardProcessingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment is processing'**
+  String get cardProcessingTitle;
+
+  /// No description provided for @cardProcessingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It is taking longer than usual. You can close this screen — we’ll send a notification when the payment goes through.'**
+  String get cardProcessingBody;
+
+  /// No description provided for @cardFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment didn’t go through. Try again or use another card.'**
+  String get cardFailedBody;
+
+  /// No description provided for @cardOnBalanceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn’t place the order, so your payment was added to your balance. Choose a plan again and pay from the balance.'**
+  String get cardOnBalanceBody;
+
+  /// No description provided for @paymentRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get paymentRefunded;
+
+  /// No description provided for @paymentCardRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund to card'**
+  String get paymentCardRefund;
+
+  /// No description provided for @paymentOrderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'eSIM purchase'**
+  String get paymentOrderTitle;
+
+  /// No description provided for @orderTopUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance top-up'**
+  String get orderTopUpTitle;
+
+  /// No description provided for @onboardingLandedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ve landed.\nThe internet hasn’t.'**
+  String get onboardingLandedTitle;
+
+  /// No description provided for @onboardingLandedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The map won’t load, you can’t call a taxi, and the airport Wi-Fi wants you to sign up again.'**
+  String get onboardingLandedBody;
+
+  /// No description provided for @onboardingLandedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds familiar. What now?'**
+  String get onboardingLandedAction;
+
+  /// No description provided for @onboardingWhereTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to?'**
+  String get onboardingWhereTitle;
+
+  /// No description provided for @onboardingWhereBody.
+  ///
+  /// In en, this message translates to:
+  /// **'More than 200 countries and regions. Pick a destination and a plan in a couple of taps.'**
+  String get onboardingWhereBody;
+
+  /// No description provided for @onboardingEsimTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No plastic.\nNo paper clip.'**
+  String get onboardingEsimTitle;
+
+  /// No description provided for @onboardingEsimBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The eSIM installs right from the app in a couple of minutes. Easiest at home, on Wi-Fi.'**
+  String get onboardingEsimBody;
+
+  /// No description provided for @onboardingOnlineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Landed —\nand already online'**
+  String get onboardingOnlineTitle;
+
+  /// No description provided for @onboardingOnlineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on your Waysim eSIM, and maps, chats and taxis work right away.'**
+  String get onboardingOnlineBody;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Let’s go'**
+  String get onboardingStart;
+
+  /// No description provided for @topUpStorePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay {price}'**
+  String topUpStorePrice(String price);
+
+  /// No description provided for @topUpUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-ups are temporarily unavailable. Try again later.'**
+  String get topUpUnavailable;
+
+  /// No description provided for @achievements.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievements'**
+  String get achievements;
+
+  /// No description provided for @friends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get friends;
+
+  /// No description provided for @myTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'My tickets'**
+  String get myTickets;
+
+  /// No description provided for @levelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {level}'**
+  String levelLabel(int level);
+
+  /// No description provided for @coinsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} coin} other{{count} coins}}'**
+  String coinsCount(int count);
+
+  /// No description provided for @seasonEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Your year ends on {date}. Time left: {days}. Then levels start over.'**
+  String seasonEnds(String date, String days);
+
+  /// No description provided for @levelToNext.
+  ///
+  /// In en, this message translates to:
+  /// **'eSIMs left to level {level}: {count}'**
+  String levelToNext(int level, int count);
+
+  /// No description provided for @levelTop.
+  ///
+  /// In en, this message translates to:
+  /// **'You completed the whole route'**
+  String get levelTop;
+
+  /// No description provided for @levelNeed.
+  ///
+  /// In en, this message translates to:
+  /// **'eSIMs to install: {count}'**
+  String levelNeed(int count);
+
+  /// No description provided for @levelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Levels'**
+  String get levelsTitle;
+
+  /// No description provided for @ticketsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'A ticket appears when you install an eSIM. Tickets never reset.'**
+  String get ticketsEmpty;
+
+  /// No description provided for @allTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'All tickets'**
+  String get allTickets;
+
+  /// No description provided for @statTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips'**
+  String get statTrips;
+
+  /// No description provided for @statData.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get statData;
+
+  /// No description provided for @statDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days online'**
+  String get statDays;
+
+  /// No description provided for @rulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What counts'**
+  String get rulesTitle;
+
+  /// No description provided for @ruleLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'eSIMs from {price} that you bought with money and installed count towards your level.'**
+  String ruleLevel(String price);
+
+  /// No description provided for @ruleGift.
+  ///
+  /// In en, this message translates to:
+  /// **'When a friend installs your gift from {price}: {coins}.'**
+  String ruleGift(String price, String coins);
+
+  /// No description provided for @ruleInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend you invited, after their first eSIM from {price}: {inviter} for you, {invitee} for them. Paid invitations per year: {count}.'**
+  String ruleInvite(String price, String inviter, String invitee, int count);
+
+  /// No description provided for @ruleCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'After the last level, an eSIM from {price} for a new country brings {coins}. Each country once a year.'**
+  String ruleCountry(String price, String coins);
+
+  /// No description provided for @ruleCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'1 coin = {price}. Coins are for eSIMs only: they cannot be cashed out or sent to anyone.'**
+  String ruleCoins(String price);
+
+  /// No description provided for @ruleOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'An order paid with coins does not add to your level or bring new coins.'**
+  String get ruleOrder;
+
+  /// No description provided for @ruleRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'On a refund, spent coins come back and rewards earned with that eSIM are taken back.'**
+  String get ruleRefund;
+
+  /// No description provided for @ruleReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Levels start over once a year. Coins and tickets stay.'**
+  String get ruleReset;
+
+  /// No description provided for @coinHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get coinHistory;
+
+  /// No description provided for @coinHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No coins yet'**
+  String get coinHistoryEmpty;
+
+  /// No description provided for @coinSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend on an eSIM'**
+  String get coinSpend;
+
+  /// No description provided for @coinKindLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'New level'**
+  String get coinKindLevel;
+
+  /// No description provided for @coinKindGift.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift installed'**
+  String get coinKindGift;
+
+  /// No description provided for @coinKindReferral.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation'**
+  String get coinKindReferral;
+
+  /// No description provided for @coinKindCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'New country'**
+  String get coinKindCountry;
+
+  /// No description provided for @coinKindSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid with coins'**
+  String get coinKindSpend;
+
+  /// No description provided for @coinKindReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins returned'**
+  String get coinKindReturn;
+
+  /// No description provided for @coinKindClawback.
+  ///
+  /// In en, this message translates to:
+  /// **'Reward taken back'**
+  String get coinKindClawback;
+
+  /// No description provided for @coinKindAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment'**
+  String get coinKindAdjustment;
+
+  /// No description provided for @yourFriendId.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ID for friends'**
+  String get yourFriendId;
+
+  /// No description provided for @addFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a friend'**
+  String get addFriend;
+
+  /// No description provided for @friendIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your friend\'s ID. It is at the top of their profile.'**
+  String get friendIdHint;
+
+  /// No description provided for @friendIdField.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend\'s ID'**
+  String get friendIdField;
+
+  /// No description provided for @actionFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get actionFind;
+
+  /// No description provided for @friendNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no such ID. Check it and try again.'**
+  String get friendNotFound;
+
+  /// No description provided for @sendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get sendRequest;
+
+  /// No description provided for @requestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get requestSent;
+
+  /// No description provided for @friendRequestIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'wants to add you as a friend'**
+  String get friendRequestIncoming;
+
+  /// No description provided for @alreadyFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already friends'**
+  String get alreadyFriends;
+
+  /// No description provided for @thisIsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your own ID'**
+  String get thisIsYou;
+
+  /// No description provided for @actionAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get actionAccept;
+
+  /// No description provided for @actionDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get actionDecline;
+
+  /// No description provided for @actionCancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get actionCancelRequest;
+
+  /// No description provided for @friendsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel together'**
+  String get friendsEmptyTitle;
+
+  /// No description provided for @friendsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add friends by ID, see their levels and send them eSIMs as gifts.'**
+  String get friendsEmptyBody;
+
+  /// No description provided for @friendRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from friends'**
+  String get friendRemove;
+
+  /// No description provided for @friendBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get friendBlock;
+
+  /// No description provided for @friendUnblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get friendUnblock;
+
+  /// No description provided for @friendRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will disappear from your friends.'**
+  String friendRemoveBody(String name);
+
+  /// No description provided for @friendBlockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will not be able to send you requests or gifts.'**
+  String friendBlockBody(String name);
+
+  /// No description provided for @blockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get blockedTitle;
+
+  /// No description provided for @blockedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not blocked anyone'**
+  String get blockedEmpty;
+
+  /// No description provided for @giveEsim.
+  ///
+  /// In en, this message translates to:
+  /// **'Give an eSIM'**
+  String get giveEsim;
+
+  /// No description provided for @myGifts.
+  ///
+  /// In en, this message translates to:
+  /// **'My gifts'**
+  String get myGifts;
+
+  /// No description provided for @giftsSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get giftsSent;
+
+  /// No description provided for @giftsReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get giftsReceived;
+
+  /// No description provided for @giftsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No gifts yet'**
+  String get giftsEmpty;
+
+  /// No description provided for @giftTo.
+  ///
+  /// In en, this message translates to:
+  /// **'for {name}'**
+  String giftTo(String name);
+
+  /// No description provided for @giftFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift from {name}'**
+  String giftFrom(String name);
+
+  /// No description provided for @giftStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get giftStatusPending;
+
+  /// No description provided for @giftSentYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} sent you a gift'**
+  String giftSentYou(String name);
+
+  /// No description provided for @giftOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the gift'**
+  String get giftOpen;
+
+  /// No description provided for @giftDaysStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The days start when you connect there.'**
+  String get giftDaysStart;
+
+  /// No description provided for @giftCoinsWhenInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'{coins} when {name} installs it'**
+  String giftCoinsWhenInstalled(String coins, String name);
+
+  /// No description provided for @giftOnTheWay.
+  ///
+  /// In en, this message translates to:
+  /// **'The gift is on its way'**
+  String get giftOnTheWay;
+
+  /// No description provided for @giftNotified.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has just been notified.'**
+  String giftNotified(String name);
+
+  /// No description provided for @giftSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift for {name} is sent'**
+  String giftSentTo(String name);
+
+  /// No description provided for @someFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'a friend'**
+  String get someFriend;
+
+  /// No description provided for @checkoutForFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'This eSIM is for a friend'**
+  String get checkoutForFriend;
+
+  /// No description provided for @checkoutOneMore.
+  ///
+  /// In en, this message translates to:
+  /// **'One more for a friend'**
+  String get checkoutOneMore;
+
+  /// No description provided for @checkoutChooseFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a friend'**
+  String get checkoutChooseFriend;
+
+  /// No description provided for @checkoutNoFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a friend first to send a gift.'**
+  String get checkoutNoFriends;
+
+  /// No description provided for @giftPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift paper {number}'**
+  String giftPaper(int number);
+
+  /// No description provided for @giftMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note'**
+  String get giftMessage;
+
+  /// No description provided for @checkoutUseCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Way Coin: {count}'**
+  String checkoutUseCoins(int count);
+
+  /// No description provided for @checkoutCoinsCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Covers {value} of {price}'**
+  String checkoutCoinsCover(String value, String price);
+
+  /// No description provided for @checkoutYourEsim.
+  ///
+  /// In en, this message translates to:
+  /// **'Your eSIM'**
+  String get checkoutYourEsim;
+
+  /// No description provided for @checkoutGiftLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift for {name}'**
+  String checkoutGiftLine(String name);
+
+  /// No description provided for @checkoutToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get checkoutToPay;
+
+  /// No description provided for @checkoutPayCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with Way Coin: {count}'**
+  String checkoutPayCoins(int count);
+
+  /// No description provided for @checkoutNoEsim.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s phone may not support eSIM.'**
+  String checkoutNoEsim(String name);
+
+  /// No description provided for @checkoutLevelStep.
+  ///
+  /// In en, this message translates to:
+  /// **'+1 to your level after installing'**
+  String get checkoutLevelStep;
+
+  /// No description provided for @checkoutTooCheap.
+  ///
+  /// In en, this message translates to:
+  /// **'This eSIM is too cheap to count for levels and coins'**
+  String get checkoutTooCheap;
+
+  /// No description provided for @errorNotFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'You can send gifts only to friends.'**
+  String get errorNotFriends;
+
+  /// No description provided for @errorFriendBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This person is blocked.'**
+  String get errorFriendBlocked;
+
+  /// No description provided for @errorFriendLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the friend limit.'**
+  String get errorFriendLimit;
+
+  /// No description provided for @errorGiftUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This gift is not available.'**
+  String get errorGiftUnavailable;
+
+  /// No description provided for @errorInsufficientCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough Way Coin.'**
+  String get errorInsufficientCoins;
+
+  /// No description provided for @eventLevelUpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You are now: {name}.'**
+  String eventLevelUpBody(String name);
+
+  /// No description provided for @eventTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'A new ticket: {name}'**
+  String eventTicket(String name);
+
+  /// No description provided for @eventGiftInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} installed your gift'**
+  String eventGiftInstalled(String name);
+
+  /// No description provided for @eventCoinBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {coins} now.'**
+  String eventCoinBalance(String coins);
+
+  /// No description provided for @eventSeasonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A new year, a new route'**
+  String get eventSeasonTitle;
+
+  /// No description provided for @eventSeasonBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished at level {level}. Levels start again, and so do the rewards.'**
+  String eventSeasonBody(int level);
+
+  /// No description provided for @eventSeasonKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Your coins and tickets stay.'**
+  String get eventSeasonKeep;
+
+  /// No description provided for @referralCoinsHero.
+  ///
+  /// In en, this message translates to:
+  /// **'Get {coins} for a friend'**
+  String referralCoinsHero(String coins);
+
+  /// No description provided for @referralCoinsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your friend gets {coins}. You both get coins after their first eSIM from {price} is installed.'**
+  String referralCoinsBody(String coins, String price);
+
+  /// No description provided for @referralCoinsLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewarded invitations per year: {count}'**
+  String referralCoinsLimit(int count);
+
+  /// No description provided for @scanQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a QR code'**
+  String get scanQr;
+
+  /// No description provided for @scanQrNoCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'No access to the camera. Allow it in the phone\'s settings, or enter the ID.'**
+  String get scanQrNoCamera;
+
+  /// No description provided for @friendQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your friend can scan this code to add you'**
+  String get friendQrHint;
+
+  /// No description provided for @photoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo'**
+  String get photoTitle;
+
+  /// No description provided for @photoVisible.
+  ///
+  /// In en, this message translates to:
+  /// **'Your friends see it.'**
+  String get photoVisible;
+
+  /// No description provided for @photoChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo'**
+  String get photoChoose;
+
+  /// No description provided for @photoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the photo'**
+  String get photoRemove;
+
+  /// No description provided for @photoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo could not be opened. Try another one.'**
+  String get photoFailed;
 }
 
 class _AppLocalizationsDelegate
@@ -2965,24 +3502,80 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'es', 'fr', 'ru', 'zh'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'da',
+    'de',
+    'en',
+    'es',
+    'fi',
+    'fr',
+    'it',
+    'ja',
+    'ko',
+    'nb',
+    'nl',
+    'pl',
+    'pt',
+    'ru',
+    'sv',
+    'tr',
+    'uk',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return AppLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'da':
+      return AppLocalizationsDa();
+    case 'de':
+      return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
     case 'es':
       return AppLocalizationsEs();
+    case 'fi':
+      return AppLocalizationsFi();
     case 'fr':
       return AppLocalizationsFr();
+    case 'it':
+      return AppLocalizationsIt();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'ko':
+      return AppLocalizationsKo();
+    case 'nb':
+      return AppLocalizationsNb();
+    case 'nl':
+      return AppLocalizationsNl();
+    case 'pl':
+      return AppLocalizationsPl();
+    case 'pt':
+      return AppLocalizationsPt();
     case 'ru':
       return AppLocalizationsRu();
+    case 'sv':
+      return AppLocalizationsSv();
+    case 'tr':
+      return AppLocalizationsTr();
+    case 'uk':
+      return AppLocalizationsUk();
     case 'zh':
       return AppLocalizationsZh();
   }

@@ -36,9 +36,8 @@ void main() {
   setUpAll(loadAppFonts);
   setUp(() async {
     await setUpTestDependencies();
-    getIt
-      ..unregister<CatalogRepository>()
-      ..registerSingleton<CatalogRepository>(_CoverageCatalog());
+    await getIt.unregister<CatalogRepository>();
+    getIt.registerSingleton<CatalogRepository>(_CoverageCatalog());
     await getIt<CatalogCubit>().load();
   });
 

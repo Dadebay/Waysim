@@ -1,4 +1,4 @@
 import 'app/app.dart';
 import 'bootstrap.dart';
 
-void main() => bootstrap(App.new);
+void main() => bootstrap(() => const App(intro: true));

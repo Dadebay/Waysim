@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_icons.dart';
+import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../utils/extensions/context_extensions.dart';
 
-enum AppButtonVariant { primary, secondary, ghost, danger }
+enum AppButtonVariant { primary, secondary, ghost, danger, accent }
 
 enum AppButtonSize {
   sm(44, 15),
@@ -58,6 +59,11 @@ class AppButton extends StatelessWidget {
       ),
       AppButtonVariant.ghost => (Colors.transparent, c.link, c.primarySubtle),
       AppButtonVariant.danger => (c.error, c.textOnPrimary, c.error),
+      AppButtonVariant.accent => (
+        AppColors.brandAccent,
+        AppColors.textPrimaryLight,
+        AppColors.brandAccent,
+      ),
     };
 
     final disabledBg = variant == AppButtonVariant.ghost
@@ -148,10 +154,46 @@ class AppButton extends StatelessWidget {
       excludeSemantics: true,
       child: IgnorePointer(
         ignoring: loading,
-        child: expand
-            ? SizedBox(width: double.infinity, child: button)
-            : button,
+        child: _PressScale(
+          enabled: enabled,
+          child: expand
+              ? SizedBox(width: double.infinity, child: button)
+              : button,
+        ),
       ),
     );
   }
+}
+
+/// The button gives way a little under the finger.
+class _PressScale extends StatefulWidget {
+  const _PressScale({required this.enabled, required this.child});
+
+  final bool enabled;
+  final Widget child;
+
+  @override
+  State<_PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<_PressScale> {
+  bool _pressed = false;
+
+  void _set(bool pressed) => setState(() => _pressed = pressed);
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) => _set(true),
+    onPointerUp: (_) => _set(false),
+    onPointerCancel: (_) => _set(false),
+    child: AnimatedScale(
+      scale:
+          _pressed && widget.enabled && !MediaQuery.disableAnimationsOf(context)
+          ? 0.97
+          : 1,
+      duration: Duration(milliseconds: _pressed ? 90 : 220),
+      curve: Curves.easeOutCubic,
+      child: widget.child,
+    ),
+  );
 }

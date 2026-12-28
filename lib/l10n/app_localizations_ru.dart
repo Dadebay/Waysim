@@ -615,11 +615,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Найдите страну поездки и выберите нужный объём и количество дней.';
 
   @override
-  String get howStep2Title => 'Оплатите с баланса';
+  String get howStep2Title => 'Оплатите тариф';
 
   @override
-  String get howStep2Body =>
-      'Пополните баланс через PayPal или криптовалютой и купите пакет в одно нажатие.';
+  String get howStep2Body => 'Оплатите картой или с баланса — в одно касание.';
 
   @override
   String get howStep3Title => 'Установите до поездки';
@@ -1010,48 +1009,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get topUpChooseAmount => 'Выберите сумму';
 
   @override
-  String get topUpOtherAmount => 'Другая сумма';
-
-  @override
-  String get topUpAmountHint => 'Сумма в USD';
-
-  @override
   String topUpAmountInvalid(String min, String max) {
     return 'Введите сумму от $min до $max';
   }
 
   @override
   String get topUpMethod => 'Способ оплаты';
-
-  @override
-  String get topUpPaypalTitle => 'PayPal';
-
-  @override
-  String get topUpPaypalBody => 'Баланс PayPal или карта через PayPal';
-
-  @override
-  String get topUpComingSoon => 'Скоро';
-
-  @override
-  String get topUpGooglePayTitle => 'Google Pay';
-
-  @override
-  String get topUpApplePayTitle => 'Apple Pay';
-
-  @override
-  String get topUpBankCardTitle => 'Банковская карта';
-
-  @override
-  String get topUpCryptoTitle => 'Криптовалюта';
-
-  @override
-  String get topUpCryptoBody => 'Выберите монету и сеть';
-
-  @override
-  String get topUpMinimumLabel => 'Минимальное пополнение';
-
-  @override
-  String get topUpPaymentFeeIncluded => 'Комиссия включена в сумму к отправке';
 
   @override
   String get topUpNote =>
@@ -1063,88 +1026,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get topUpPaypalWaitingTitle => 'Ждём подтверждение PayPal';
-
-  @override
-  String get topUpPaypalWaitingBody =>
-      'Завершите оплату в окне PayPal. Этот экран обновится сам.';
-
-  @override
-  String get topUpReopenPaypal => 'Открыть PayPal снова';
-
-  @override
-  String get cryptoTitle => 'Оплата криптовалютой';
-
-  @override
-  String get cryptoCoin => 'Монета';
-
-  @override
-  String get cryptoNetwork => 'Сеть';
-
-  @override
-  String get cryptoWaitingPayment => 'Ожидаем оплату';
-
-  @override
-  String get cryptoStepWaiting => 'Ожидаем';
-
-  @override
-  String get cryptoStepConfirmations => 'Подтверждения';
-
-  @override
-  String get cryptoStepCredited => 'Зачислено';
-
-  @override
-  String cryptoConfirmationsOf(int n, int m) {
-    return '$n из $m';
-  }
-
-  @override
-  String get cryptoSendExactly => 'Отправьте ровно';
-
-  @override
-  String get cryptoToAddress => 'На адрес';
-
-  @override
-  String cryptoRateLocked(String rate, String amount) {
-    return 'Курс зафиксирован: $rate · Пополнение на $amount';
-  }
-
-  @override
-  String cryptoFeeOnTop(String amount, String fee, String total) {
-    return '$amount + комиссия $fee = $total';
-  }
-
-  @override
   String get contactsTitle => 'Связаться с нами';
-
-  @override
-  String cryptoWarning(String coin, String network) {
-    return 'Отправляйте только $coin в сети $network, точную сумму одной транзакцией. Комиссию кошелька добавьте сверху — к нам должна прийти полная сумма.';
-  }
-
-  @override
-  String get cryptoCloseNote =>
-      'Можно закрыть экран — мы пришлём уведомление, когда платёж зачислится.';
-
-  @override
-  String get cryptoChangeAmountAction => 'Изменить сумму';
-
-  @override
-  String get cryptoChangeAmountTitle => 'Выбрать другую сумму?';
-
-  @override
-  String get cryptoChangeAmountBody =>
-      'Этот счёт остаётся активным до конца таймера. Если вы уже отправили криптовалюту, дождитесь завершения платежа. Иначе можно создать новый счёт на другую сумму.';
-
-  @override
-  String get cryptoChangeCurrencyTitle => 'Изменить монету или сеть?';
-
-  @override
-  String get cryptoChangeCurrencyBody =>
-      'Для другой монеты или сети нужен новый адрес оплаты. Текущий счёт остаётся активным до истечения срока. Если вы уже отправили криптовалюту, дождитесь завершения платежа.';
-
-  @override
-  String get cryptoChangeCurrencyAction => 'Создать новый счёт';
 
   @override
   String get topUpDoneTitle => 'Баланс пополнен';
@@ -1162,7 +1044,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get topUpExpiredBody =>
-      'Если вы уже отправили деньги, они будут зачислены после проверки. Иначе начните заново.';
+      'Этот платёж не был завершён. Начните оплату заново.';
 
   @override
   String get actionTryAgain => 'Попробовать снова';
@@ -1190,9 +1072,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get paymentDetailTitle => 'Детали платежа';
-
-  @override
-  String get paymentDetailBreakdown => 'Расчёт платежа';
 
   @override
   String get paymentDetailTransaction => 'Детали транзакции';
@@ -1255,27 +1134,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get paymentDetailDate => 'Создан';
 
   @override
-  String get paymentDetailCurrency => 'Монета и сеть';
-
-  @override
-  String get paymentDetailExpected => 'Запрошенная сумма';
-
-  @override
-  String get paymentDetailReceived => 'Полученная сумма';
-
-  @override
-  String get paymentDetailFee => 'Комиссия за оплату';
-
-  @override
-  String get paymentDetailTotal => 'Итого в USD';
-
-  @override
-  String get paymentDetailProviderStatus => 'Статус провайдера';
-
-  @override
-  String get paymentDetailTransactionId => 'ID транзакции';
-
-  @override
   String get paymentDetailCredited => 'Зачислено на баланс';
 
   @override
@@ -1285,23 +1143,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get paymentDetailId => 'ID платежа';
 
   @override
-  String get paymentDetailContinue => 'Посмотреть инструкции по оплате';
-
-  @override
   String get paymentDetailReview =>
       'Перед зачислением на баланс этот платёж нужно проверить вручную.';
-
-  @override
-  String get paymentDetailOverpaid =>
-      'Платёжный сервис получил больше запрошенной суммы. Поддержка проверит платёж перед зачислением на баланс.';
-
-  @override
-  String get paymentDetailUnderpaid =>
-      'Платёжный сервис получил меньше запрошенной суммы. Поддержка проверит платёж перед зачислением на баланс.';
-
-  @override
-  String get paymentDetailLate =>
-      'Платёж поступил после окончания срока оплаты. Поддержка проверит его перед зачислением на баланс.';
 
   @override
   String orderNumberDate(String number, String date) {
@@ -1320,12 +1163,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String orderAddOnTitle(String place, String plan) {
     return 'Пополнение пакета · $place +$plan';
   }
-
-  @override
-  String get orderTopUpPaypal => 'Пополнение баланса · PayPal';
-
-  @override
-  String get orderTopUpCrypto => 'Пополнение баланса · Криптовалюта';
 
   @override
   String get referralTitle => 'Пригласить друзей';
@@ -1527,9 +1364,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get paymentPending => 'В обработке';
 
   @override
-  String get paymentMemo => 'Memo / тег назначения';
-
-  @override
   String get supportTeam => 'Служба поддержки';
 
   @override
@@ -1548,7 +1382,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get paymentFailedBody =>
-      'Платёж не завершён. Если вы уже отправили средства, обратитесь в поддержку.';
+      'Платёж не завершён. Если деньги списались, напишите в поддержку.';
 
   @override
   String get activationOnInstall => 'Начинается с момента установки eSIM.';
@@ -1695,4 +1529,501 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get installOpenSettingsHint => 'Откроются настройки телефона.';
+
+  @override
+  String get cardWaitingTitle => 'Подтверждаем платёж';
+
+  @override
+  String get cardWaitingBody =>
+      'Обычно это занимает несколько секунд. Экран обновится сам.';
+
+  @override
+  String get cardProcessingTitle => 'Платёж обрабатывается';
+
+  @override
+  String get cardProcessingBody =>
+      'Это занимает больше времени, чем обычно. Экран можно закрыть — мы пришлём уведомление, когда платёж пройдёт.';
+
+  @override
+  String get cardFailedBody =>
+      'Платёж не прошёл. Попробуйте ещё раз или используйте другую карту.';
+
+  @override
+  String get cardOnBalanceBody =>
+      'Не удалось оформить заказ, поэтому платёж зачислен на баланс. Выберите тариф ещё раз и оплатите с баланса.';
+
+  @override
+  String get paymentRefunded => 'Возвращён';
+
+  @override
+  String get paymentCardRefund => 'Возврат на карту';
+
+  @override
+  String get paymentOrderTitle => 'Покупка eSIM';
+
+  @override
+  String get orderTopUpTitle => 'Пополнение баланса';
+
+  @override
+  String get onboardingLandedTitle => 'Вы прилетели.\nА интернет — нет.';
+
+  @override
+  String get onboardingLandedBody =>
+      'Карта не грузится, такси не вызвать, а Wi-Fi в аэропорту опять просит регистрацию.';
+
+  @override
+  String get onboardingLandedAction => 'Знакомо. Что делать?';
+
+  @override
+  String get onboardingWhereTitle => 'Куда летим?';
+
+  @override
+  String get onboardingWhereBody =>
+      'Больше 200 стран и регионов. Выберите направление и тариф в пару касаний.';
+
+  @override
+  String get onboardingEsimTitle => 'Без пластика.\nБез скрепки.';
+
+  @override
+  String get onboardingEsimBody =>
+      'eSIM ставится прямо из приложения за пару минут. Удобнее всего дома, по Wi-Fi.';
+
+  @override
+  String get onboardingOnlineTitle => 'Приземлились —\nи уже в сети';
+
+  @override
+  String get onboardingOnlineBody =>
+      'Включите eSIM Waysim, и карты, чаты и такси заработают сразу.';
+
+  @override
+  String get onboardingNext => 'Дальше';
+
+  @override
+  String get onboardingStart => 'Поехали';
+
+  @override
+  String topUpStorePrice(String price) {
+    return 'К оплате $price';
+  }
+
+  @override
+  String get topUpUnavailable =>
+      'Пополнение временно недоступно. Попробуйте позже.';
+
+  @override
+  String get achievements => 'Достижения';
+
+  @override
+  String get friends => 'Друзья';
+
+  @override
+  String get myTickets => 'Мои билеты';
+
+  @override
+  String levelLabel(int level) {
+    return 'Уровень $level';
+  }
+
+  @override
+  String coinsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count монеты',
+      many: '$count монет',
+      few: '$count монеты',
+      one: '$count монета',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String seasonEnds(String date, String days) {
+    return 'Ваш год закончится $date — осталось: $days. Потом уровни начнутся заново.';
+  }
+
+  @override
+  String levelToNext(int level, int count) {
+    return 'До уровня $level осталось eSIM: $count';
+  }
+
+  @override
+  String get levelTop => 'Вы прошли весь маршрут';
+
+  @override
+  String levelNeed(int count) {
+    return 'Установить eSIM: $count';
+  }
+
+  @override
+  String get levelsTitle => 'Уровни';
+
+  @override
+  String get ticketsEmpty =>
+      'Билет появляется, когда вы устанавливаете eSIM. Билеты не обнуляются.';
+
+  @override
+  String get allTickets => 'Все билеты';
+
+  @override
+  String get statTrips => 'Поездки';
+
+  @override
+  String get statData => 'Трафик';
+
+  @override
+  String get statDays => 'Дней на связи';
+
+  @override
+  String get rulesTitle => 'Что засчитывается';
+
+  @override
+  String ruleLevel(String price) {
+    return 'В уровень идут eSIM от $price, купленные за деньги и установленные.';
+  }
+
+  @override
+  String ruleGift(String price, String coins) {
+    return 'Когда друг установит подарок от $price: $coins.';
+  }
+
+  @override
+  String ruleInvite(String price, String inviter, String invitee, int count) {
+    return 'Друг по приглашению, после первой eSIM от $price: вам $inviter, ему $invitee. Оплачиваемых приглашений в год: $count.';
+  }
+
+  @override
+  String ruleCountry(String price, String coins) {
+    return 'После последнего уровня eSIM от $price в новую страну приносит $coins. Каждая страна раз в год.';
+  }
+
+  @override
+  String ruleCoins(String price) {
+    return '1 монета = $price. Монеты только для eSIM: вывести или передать их нельзя.';
+  }
+
+  @override
+  String get ruleOrder =>
+      'Заказ с монетами не идёт в уровень и не приносит новых монет.';
+
+  @override
+  String get ruleRefund =>
+      'При возврате потраченные монеты вернутся, а награды за эту eSIM отменятся.';
+
+  @override
+  String get ruleReset =>
+      'Уровни начинаются заново раз в год. Монеты и билеты остаются.';
+
+  @override
+  String get coinHistory => 'История';
+
+  @override
+  String get coinHistoryEmpty => 'Монет пока нет';
+
+  @override
+  String get coinSpend => 'Потратить на eSIM';
+
+  @override
+  String get coinKindLevel => 'Новый уровень';
+
+  @override
+  String get coinKindGift => 'Подарок установлен';
+
+  @override
+  String get coinKindReferral => 'Приглашение';
+
+  @override
+  String get coinKindCountry => 'Новая страна';
+
+  @override
+  String get coinKindSpend => 'Оплата монетами';
+
+  @override
+  String get coinKindReturn => 'Возврат монет';
+
+  @override
+  String get coinKindClawback => 'Отмена награды';
+
+  @override
+  String get coinKindAdjustment => 'Корректировка';
+
+  @override
+  String get yourFriendId => 'Ваш ID для друзей';
+
+  @override
+  String get addFriend => 'Добавить друга';
+
+  @override
+  String get friendIdHint => 'Введите ID друга. Он написан вверху профиля.';
+
+  @override
+  String get friendIdField => 'ID друга';
+
+  @override
+  String get actionFind => 'Найти';
+
+  @override
+  String get friendNotFound => 'Такого ID нет. Проверьте и попробуйте ещё раз.';
+
+  @override
+  String get sendRequest => 'Отправить заявку';
+
+  @override
+  String get requestSent => 'Заявка отправлена';
+
+  @override
+  String get friendRequestIncoming => 'хочет добавить вас в друзья';
+
+  @override
+  String get alreadyFriends => 'Вы уже друзья';
+
+  @override
+  String get thisIsYou => 'Это ваш ID';
+
+  @override
+  String get actionAccept => 'Принять';
+
+  @override
+  String get actionDecline => 'Отклонить';
+
+  @override
+  String get actionCancelRequest => 'Отменить заявку';
+
+  @override
+  String get friendsEmptyTitle => 'Путешествуйте вместе';
+
+  @override
+  String get friendsEmptyBody =>
+      'Добавляйте друзей по ID, смотрите их уровни и дарите им eSIM.';
+
+  @override
+  String get friendRemove => 'Удалить из друзей';
+
+  @override
+  String get friendBlock => 'Заблокировать';
+
+  @override
+  String get friendUnblock => 'Разблокировать';
+
+  @override
+  String friendRemoveBody(String name) {
+    return '$name исчезнет из ваших друзей.';
+  }
+
+  @override
+  String friendBlockBody(String name) {
+    return '$name не сможет отправлять вам заявки и подарки.';
+  }
+
+  @override
+  String get blockedTitle => 'Заблокированные';
+
+  @override
+  String get blockedEmpty => 'Вы никого не блокировали';
+
+  @override
+  String get giveEsim => 'Подарить eSIM';
+
+  @override
+  String get myGifts => 'Мои подарки';
+
+  @override
+  String get giftsSent => 'Отправленные';
+
+  @override
+  String get giftsReceived => 'Полученные';
+
+  @override
+  String get giftsEmpty => 'Подарков пока нет';
+
+  @override
+  String giftTo(String name) {
+    return 'для $name';
+  }
+
+  @override
+  String giftFrom(String name) {
+    return 'Подарок от $name';
+  }
+
+  @override
+  String get giftStatusPending => 'Ждёт';
+
+  @override
+  String giftSentYou(String name) {
+    return '$name дарит вам подарок';
+  }
+
+  @override
+  String get giftOpen => 'Открыть подарок';
+
+  @override
+  String get giftDaysStart =>
+      'Дни начнут считаться, когда вы подключитесь там.';
+
+  @override
+  String giftCoinsWhenInstalled(String coins, String name) {
+    return '$coins, когда $name установит подарок';
+  }
+
+  @override
+  String get giftOnTheWay => 'Подарок в пути';
+
+  @override
+  String giftNotified(String name) {
+    return '$name уже видит уведомление.';
+  }
+
+  @override
+  String giftSentTo(String name) {
+    return 'Подарок для $name отправлен';
+  }
+
+  @override
+  String get someFriend => 'друг';
+
+  @override
+  String get checkoutForFriend => 'Эта eSIM для друга';
+
+  @override
+  String get checkoutOneMore => 'Ещё одну для друга';
+
+  @override
+  String get checkoutChooseFriend => 'Выберите друга';
+
+  @override
+  String get checkoutNoFriends =>
+      'Сначала добавьте друга, чтобы отправить подарок.';
+
+  @override
+  String giftPaper(int number) {
+    return 'Бумага $number';
+  }
+
+  @override
+  String get giftMessage => 'Подпишите подарок';
+
+  @override
+  String checkoutUseCoins(int count) {
+    return 'Списать монеты: $count';
+  }
+
+  @override
+  String checkoutCoinsCover(String value, String price) {
+    return 'Покроют $value из $price';
+  }
+
+  @override
+  String get checkoutYourEsim => 'Ваша eSIM';
+
+  @override
+  String checkoutGiftLine(String name) {
+    return 'Подарок для $name';
+  }
+
+  @override
+  String get checkoutToPay => 'К оплате';
+
+  @override
+  String checkoutPayCoins(int count) {
+    return 'Оплатить монетами: $count';
+  }
+
+  @override
+  String checkoutNoEsim(String name) {
+    return 'Телефон $name может не поддерживать eSIM.';
+  }
+
+  @override
+  String get checkoutLevelStep => '+1 к уровню после установки';
+
+  @override
+  String get checkoutTooCheap => 'Эта eSIM слишком дешёвая для уровней и монет';
+
+  @override
+  String get errorNotFriends => 'Подарки можно отправлять только друзьям.';
+
+  @override
+  String get errorFriendBlocked => 'Этот пользователь заблокирован.';
+
+  @override
+  String get errorFriendLimit => 'Достигнут лимит друзей.';
+
+  @override
+  String get errorGiftUnavailable => 'Этот подарок недоступен.';
+
+  @override
+  String get errorInsufficientCoins => 'Недостаточно монет Way Coin.';
+
+  @override
+  String eventLevelUpBody(String name) {
+    return 'Теперь вы: $name.';
+  }
+
+  @override
+  String eventTicket(String name) {
+    return 'Новый билет: $name';
+  }
+
+  @override
+  String eventGiftInstalled(String name) {
+    return '$name: ваш подарок установлен';
+  }
+
+  @override
+  String eventCoinBalance(String coins) {
+    return 'Теперь у вас $coins.';
+  }
+
+  @override
+  String get eventSeasonTitle => 'Новый год, новый маршрут';
+
+  @override
+  String eventSeasonBody(int level) {
+    return 'Вы закончили на уровне $level. Уровни и награды за них начинаются заново.';
+  }
+
+  @override
+  String get eventSeasonKeep => 'Монеты и билеты остаются.';
+
+  @override
+  String referralCoinsHero(String coins) {
+    return 'За друга: $coins';
+  }
+
+  @override
+  String referralCoinsBody(String coins, String price) {
+    return 'Друг получит $coins. Монеты придут вам обоим после установки его первой eSIM от $price.';
+  }
+
+  @override
+  String referralCoinsLimit(int count) {
+    return 'Приглашений с наградой в год: $count';
+  }
+
+  @override
+  String get scanQr => 'Сканировать QR-код';
+
+  @override
+  String get scanQrNoCamera =>
+      'Нет доступа к камере. Разрешите его в настройках телефона или введите ID.';
+
+  @override
+  String get friendQrHint =>
+      'Друг может отсканировать этот код, чтобы добавить вас';
+
+  @override
+  String get photoTitle => 'Фото профиля';
+
+  @override
+  String get photoVisible => 'Его видят ваши друзья.';
+
+  @override
+  String get photoChoose => 'Выбрать фото';
+
+  @override
+  String get photoRemove => 'Удалить фото';
+
+  @override
+  String get photoFailed => 'Не удалось открыть фото. Попробуйте другое.';
 }
