@@ -7,10 +7,13 @@ import '../features/catalog/domain/entities/destination.dart';
 import '../features/catalog/domain/entities/esim_package.dart';
 import '../features/config/domain/entities/app_config.dart';
 import '../features/esim/domain/entities/esim.dart';
+import '../features/friends/domain/entities/friends_entities.dart';
 import '../features/purchase/domain/repositories/purchase_repository.dart';
 import '../features/referral/domain/entities/referral.dart';
+import '../features/rewards/domain/entities/rewards_entities.dart';
 import '../features/wallet/domain/entities/wallet_entities.dart';
 import 'demo_credentials.dart';
+import 'mock_program.dart';
 
 class MockBackend {
   MockBackend({
@@ -41,15 +44,21 @@ class MockBackend {
 
   static const guestPublicId = 'A0000';
 
+  static const _paidByCard = PaymentInfo(card: 'Visa •••• 4242');
+
   User? _user;
   Money _balance = const Money(2450);
   final _esims = <Esim>[];
   final _orders = <WalletOrder>[];
   final _receipts = <String, PurchaseReceipt>{};
-  final _topUps = <String, _TopUp>{};
   var _orderSeq = 10240;
   var _esimSeq = 0;
-  var _topUpSeq = 0;
+
+  /// Off in tests of other screens: a one-time screen would cover them.
+  bool rewardEvents = true;
+
+  /// Way Coin; null while the program is off for the signed-in account.
+  MockProgram? _program;
 
   User? get user => _user;
   bool get signedIn => _user != null;
@@ -85,7 +94,11 @@ class MockBackend {
     _balance = const Money(2450);
     _esims.clear();
     _orders.clear();
-    if (!isNew) _seedHistory();
+    _program = isNew ? null : MockProgram(_now, events: rewardEvents);
+    if (_program case final program?) {
+      _user = _user!.copyWith(rewards: program.userRewards);
+      _seedHistory();
+    }
     return Success(SignInResult(user: _user!, isNewUser: isNew));
   }
 
@@ -96,7 +109,113 @@ class MockBackend {
     return Success(_user = u.copyWith(name: name.trim()));
   }
 
+  Future<Result<User>> setAvatar(String? url) async {
+    await _wait();
+    final u = _user;
+    if (u == null) return Error(_unauthorized);
+    return Success(
+      _user = User(
+        publicId: u.publicId,
+        email: u.email,
+        name: u.name,
+        supportUnread: u.supportUnread,
+        avatarUrl: url,
+        rewards: u.rewards,
+      ),
+    );
+  }
+
+  /// Runs a Way Coin call for the signed-in account.
+  Future<Result<T>> program<T>(
+    Result<T> Function(MockProgram program) action,
+  ) async {
+    await _wait();
+    if (!signedIn) return Error(_unauthorized);
+    final program = _program;
+    if (program == null) {
+      return const Error(ApiFailure(code: 'forbidden', statusCode: 403));
+    }
+    return action(program);
+  }
+
+  Future<Result<RewardsSummary>> rewardsSummary() async {
+    await _wait();
+    if (!signedIn) return Error(_unauthorized);
+    return Success((_program ?? MockProgram(_now, enabled: false)).summary());
+  }
+
+  Future<Result<OrderQuote>> quote(String packageId, OrderExtras extras) async {
+    await _wait();
+    if (!signedIn) return Error(_unauthorized);
+    final package = _findPackage(packageId);
+    if (package == null) {
+      return const Error(
+        ApiFailure(code: ApiCodes.packageUnavailable, statusCode: 409),
+      );
+    }
+    return _quote(package, extras);
+  }
+
+  /// Coins go to my own eSIM first.
+  Result<OrderQuote> _quote(EsimPackage package, OrderExtras extras) {
+    final program = _program;
+    if (program == null && extras != const OrderExtras()) {
+      return const Error(ApiFailure(code: 'validation', statusCode: 422));
+    }
+    final friendId = (extras.gift ?? extras.alsoGift)?.to;
+    final friend = friendId == null ? null : program!.friend(friendId);
+    if (friendId != null && friend == null) {
+      return const Error(
+        ApiFailure(code: ApiCodes.notFriends, statusCode: 409),
+      );
+    }
+    final price = package.price.cents;
+    final balance = program?.coins ?? 0;
+    const coin = MockProgram.coinCents;
+    final count = extras.alsoGift == null ? 1 : 2;
+    var left = extras.coins.clamp(0, balance);
+    final items = <QuoteItem>[];
+    for (var i = 0; i < count; i++) {
+      final gift = extras.gift != null || i == 1;
+      final needed = (price + coin - 1) ~/ coin;
+      final used = left < needed ? left : needed;
+      left -= used;
+      final value = used * coin < price ? used * coin : price;
+      items.add(
+        QuoteItem(
+          kind: gift ? QuoteItemKind.gift : QuoteItemKind.purchase,
+          amount: package.price,
+          coinsSpent: used,
+          coinsValue: Money(value),
+          cash: Money(price - value),
+          to: gift ? friend?.person : null,
+          esimSupported: gift ? friend?.esimSupported : null,
+          levelStep: program != null && used == 0 && price >= 500,
+          giftCoins: gift && used == 0 && price >= 1000 ? 2 : 0,
+          tooCheap: program != null && price < 500,
+        ),
+      );
+    }
+    final spent = items.fold(0, (sum, i) => sum + i.coinsSpent);
+    final value = items.fold(0, (sum, i) => sum + i.coinsValue.cents);
+    final cash = Money(price * count - value);
+    return Success(
+      OrderQuote(
+        amount: Money(price * count),
+        coinsSpent: spent,
+        coinsValue: Money(value),
+        cash: cash,
+        coinBalance: balance,
+        balance: _balance,
+        enoughBalance: !(_balance < cash),
+        coinsCoverAll: cash.cents == 0,
+        items: items,
+      ),
+    );
+  }
+
   void signOut() {
+    _program = null;
     _user = null;
     _esims.clear();
     _orders.clear();
@@ -118,119 +237,31 @@ class MockBackend {
     return signedIn ? Success(_balance) : Error(_unauthorized);
   }
 
-  Future<Result<TopUpSession>> createTopUp({
-    required Money amount,
-    required TopUpMethod method,
-    required String key,
-    String? coin,
-    String? network,
-  }) async {
-    await _wait();
-    if (!signedIn) return Error(_unauthorized);
-    if (config.maintenance) {
-      return const Error(
-        ApiFailure(code: ApiCodes.maintenance, statusCode: 503),
-      );
-    }
-    if (amount.cents < config.minTopUpCents ||
-        amount.cents > config.maxTopUpCents) {
-      return const Error(ApiFailure(code: 'validation_error', statusCode: 400));
-    }
-    final existing = _topUps[key];
-    if (existing != null) return Success(existing.session);
-
-    final id = 'tu_${++_topUpSeq}';
-    final invoice = method == TopUpMethod.crypto
-        ? CryptoInvoice(
-            coin: coin ?? 'USDT',
-            network: network ?? 'TRC-20',
-            address: 'TQ4h9Lm2xV7eRk3pW8nA5sYc1bZ6dFgHq',
-            amountText:
-                '${amount.cents ~/ 100}.${(amount.cents % 100).toString().padLeft(2, '0')}',
-            rateText: '1 ${coin ?? 'USDT'} = \$1.00',
-            expiresAt: _now().add(const Duration(minutes: 15)),
-            requiredConfirmations: 20,
-          )
-        : null;
-    final session = TopUpSession(
-      id: id,
-      method: method,
-      amount: amount,
-      crypto: invoice,
+  /// What RevenueCat's webhook does on the real backend.
+  void creditTopUp(Money amount) {
+    _balance += amount;
+    _orders.insert(
+      0,
+      WalletOrder(
+        number: '${++_orderSeq}',
+        type: OrderType.topUp,
+        outcome: OrderOutcome.completed,
+        amount: amount,
+        createdAt: _now(),
+        destinationNames: const {},
+        payment: const PaymentInfo(),
+      ),
     );
-    _topUps[key] = _TopUp(session, _now());
-    _topUps[id] = _topUps[key]!;
-    return Success(session);
-  }
-
-  Future<Result<TopUpProgress>> topUpProgress(String id) async {
-    await _wait(const Duration(milliseconds: 150));
-    final t = _topUps[id];
-    if (t == null) return const Error(NotFoundFailure());
-    final elapsed = _now().difference(t.createdAt);
-    final progress = switch (t.session.method) {
-      TopUpMethod.paypal =>
-        elapsed < const Duration(seconds: 3)
-            ? const TopUpProgress(TopUpStatus.waiting)
-            : const TopUpProgress(TopUpStatus.credited),
-      TopUpMethod.crypto => () {
-        final need = t.session.crypto!.requiredConfirmations;
-        if (elapsed < const Duration(seconds: 4)) {
-          return const TopUpProgress(TopUpStatus.waiting);
-        }
-        final confirmations = ((elapsed.inMilliseconds - 4000) / 400)
-            .floor()
-            .clamp(0, need);
-        return confirmations >= need
-            ? TopUpProgress(TopUpStatus.credited, confirmations: need)
-            : TopUpProgress(
-                TopUpStatus.confirming,
-                confirmations: confirmations,
-              );
-      }(),
-    };
-    if (progress.status == TopUpStatus.credited && !t.credited) {
-      t.credited = true;
-      _balance += t.session.amount;
-      _orders.insert(
-        0,
-        WalletOrder(
-          number: '${++_orderSeq}',
-          type: OrderType.topUp,
-          outcome: OrderOutcome.completed,
-          amount: t.session.amount,
-          createdAt: _now(),
-          destinationNames: const {},
-          method: t.session.method,
-        ),
-      );
-    }
-    return Success(progress);
   }
 
   Future<Result<TopUpSession>> payment(String id) async {
     await _wait();
     if (!signedIn) return Error(_unauthorized);
-    final active = _topUps[id];
-    if (active != null) {
-      final progress = (await topUpProgress(id)).dataOrNull!;
-      return Success(
-        TopUpSession(
-          id: id,
-          method: active.session.method,
-          amount: active.session.amount,
-          crypto: active.session.crypto,
-          status: progress.status,
-          creditedAmount: progress.creditedAmount,
-          createdAt: active.createdAt,
-        ),
-      );
-    }
     final order = _orders
         .where(
           (item) =>
               item.type == OrderType.topUp &&
-              item.method != null &&
+              item.payment != null &&
               item.number == id,
         )
         .firstOrNull;
@@ -240,13 +271,14 @@ class MockBackend {
       OrderOutcome.pending => TopUpStatus.waiting,
       OrderOutcome.processing => TopUpStatus.processing,
       OrderOutcome.review => TopUpStatus.review,
+      OrderOutcome.refunded => TopUpStatus.refunded,
       OrderOutcome.failed || OrderOutcome.failedRefunded => TopUpStatus.failed,
     };
     return Success(
       TopUpSession(
         id: id,
         publicNo: int.tryParse(id),
-        method: order.method ?? TopUpMethod.crypto,
+        info: order.payment!,
         amount: order.amount,
         status: status,
         creditedAmount: status == TopUpStatus.credited ? order.amount : null,
@@ -261,7 +293,8 @@ class MockBackend {
     if (!signedIn) return Error(_unauthorized);
     final found = _orders
         .where(
-          (item) => item.method == null && (item.id == id || item.number == id),
+          (item) =>
+              item.payment == null && (item.id == id || item.number == id),
         )
         .firstOrNull;
     return found == null ? const Error(NotFoundFailure()) : Success(found);
@@ -315,8 +348,9 @@ class MockBackend {
   Future<Result<PurchaseReceipt>> buy(
     String packageId,
     String key,
-    Money expected,
-  ) async {
+    Money expected, {
+    OrderExtras extras = const OrderExtras(),
+  }) async {
     await _wait(purchaseLatency);
     final cached = _receipts[key];
     if (cached != null) return Success(cached);
@@ -333,7 +367,10 @@ class MockBackend {
         ApiFailure(code: ApiCodes.packageUnavailable, statusCode: 409),
       );
     }
-    final priceFailure = _checkPrice(package, expected);
+    final quoted = _quote(package, extras);
+    if (quoted case Error(:final failure)) return Error(failure);
+    final quote = quoted.dataOrNull!;
+    final priceFailure = _checkPrice(quote.amount, expected, due: quote.cash);
     if (priceFailure != null) return Error(priceFailure);
 
     final destination = _destination(package.destinationCode);
@@ -346,16 +383,45 @@ class MockBackend {
       return const Error(ApiFailure(code: 'order-failed', statusCode: 502));
     }
 
-    _balance -= package.price;
-    final esim = _newEsim(package, destination);
-    _esims.insert(0, esim);
-    final order = _order(package, destination, OrderOutcome.completed);
-    _orders.insert(0, order);
+    _balance -= quote.cash;
+    final request = extras.gift ?? extras.alsoGift;
+    Esim? esim;
+    final orderIds = <String>[];
+    for (final item in quote.items) {
+      final gift = item.kind == QuoteItemKind.gift;
+      final order = _order(
+        package,
+        destination,
+        OrderOutcome.completed,
+        item: _program == null ? null : item,
+        gift: gift
+            ? OrderGift(
+                to: item.to,
+                wrap: request!.wrap,
+                message: request.message,
+                status: GiftStatus.pending,
+              )
+            : null,
+      );
+      _orders.insert(0, order);
+      orderIds.add(order.id!);
+      if (gift) {
+        _program!.sendGift(order, item.to!);
+      } else {
+        esim = _newEsim(package, destination);
+        _esims.insert(0, esim);
+      }
+    }
+    if (_program case final program? when quote.coinsSpent > 0) {
+      program.spend(quote.coinsSpent, orderIds.first);
+      _user = _user!.copyWith(rewards: program.userRewards);
+    }
     return Success(
       _receipts[key] = PurchaseReceipt(
-        orderId: order.id!,
-        charged: order.amount,
-        esimId: esim.id,
+        orderId: orderIds.first,
+        giftOrderId: orderIds.length > 1 ? orderIds.last : null,
+        charged: quote.items.first.cash,
+        esimId: esim?.id,
         esim: esim,
         balanceAfter: _balance,
       ),
@@ -388,7 +454,11 @@ class MockBackend {
         ApiFailure(code: ApiCodes.packageUnavailable, statusCode: 409),
       );
     }
-    final priceFailure = _checkPrice(package, expected);
+    final priceFailure = _checkPrice(
+      package.price,
+      expected,
+      due: package.price,
+    );
     if (priceFailure != null) return Error(priceFailure);
 
     _balance -= package.price;
@@ -423,19 +493,20 @@ class MockBackend {
     );
   }
 
-  Failure? _checkPrice(EsimPackage package, Money expected) {
-    if (package.price != expected) {
+  /// [due] is what the balance has to pay.
+  Failure? _checkPrice(Money price, Money expected, {required Money due}) {
+    if (price != expected) {
       return ApiFailure(
         code: ApiCodes.priceChanged,
         statusCode: 409,
-        details: {'newPriceCents': package.price.cents},
+        details: {'newPriceCents': price.cents},
       );
     }
-    if (_balance < package.price) {
+    if (_balance < due) {
       return ApiFailure(
         code: ApiCodes.insufficientBalance,
         statusCode: 402,
-        details: {'missingCents': package.price.cents - _balance.cents},
+        details: {'missingCents': due.cents - _balance.cents},
       );
     }
     return null;
@@ -454,7 +525,13 @@ class MockBackend {
     Destination d,
     OrderOutcome outcome, {
     bool addOn = false,
+    QuoteItem? item,
+    OrderGift? gift,
   }) => WalletOrder(
+    coinsSpent: item?.coinsSpent ?? 0,
+    cash: item?.cash,
+    gift: gift,
+    isGift: gift != null,
     number: '${++_orderSeq}',
     id: 'mock-order-$_orderSeq',
     type: addOn ? OrderType.topUp : OrderType.purchase,
@@ -512,6 +589,15 @@ class MockBackend {
         credited: const Money(900),
         pending: 1,
         rejected: 1,
+        coins: _program == null
+            ? null
+            : const ReferralCoins(
+                inviter: 3,
+                invitee: 2,
+                minPurchase: Money(1000),
+                perYear: 10,
+                earned: 6,
+              ),
         invites: [
           Invite(
             maskedEmail: 'a***@gmail.com',
@@ -558,6 +644,7 @@ class MockBackend {
       DateTime? installBy,
       String? device,
       Duration? updated,
+      EsimGift? gift,
     }) {
       final d = names[code]!;
       return Esim(
@@ -574,6 +661,7 @@ class MockBackend {
         expiresAt: expires,
         installBy: installBy,
         deviceName: device,
+        gift: gift,
         updatedAt: updated == null ? null : now.subtract(updated),
         smdpAddress: 'smdp.example.com',
         activationCode: _activationCode(_esimSeq++ + 40),
@@ -602,6 +690,7 @@ class MockBackend {
         EsimStatus.notInstalled,
         daily: gb,
         installBy: DateTime(now.year + 1, 4, 1),
+        gift: MockProgram.esimGift,
       ),
       seed(
         'esim_seed_eu',
@@ -649,7 +738,7 @@ class MockBackend {
       int? days,
       bool unlimited = false,
       bool addOn = false,
-      TopUpMethod? method,
+      PaymentInfo? payment,
     }) => WalletOrder(
       number: n,
       type: type,
@@ -661,7 +750,7 @@ class MockBackend {
       days: days,
       unlimited: unlimited,
       addOn: addOn,
-      method: method,
+      payment: payment,
     );
 
     final y = now.year;
@@ -723,7 +812,7 @@ class MockBackend {
         OrderOutcome.completed,
         2000,
         DateTime(y, 10, 2, 10, 12),
-        method: TopUpMethod.paypal,
+        payment: _paidByCard,
       ),
       order(
         '10150',
@@ -731,16 +820,8 @@ class MockBackend {
         OrderOutcome.completed,
         1000,
         DateTime(y, 9, 12, 16, 40),
-        method: TopUpMethod.crypto,
+        payment: _paidByCard,
       ),
     ]);
   }
-}
-
-class _TopUp {
-  _TopUp(this.session, this.createdAt);
-
-  final TopUpSession session;
-  final DateTime createdAt;
-  bool credited = false;
 }

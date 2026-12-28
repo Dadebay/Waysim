@@ -18,7 +18,6 @@ import '../../../../core/widgets/app_crossfade.dart';
 import '../../../../core/widgets/app_hero.dart';
 import '../../../../core/widgets/flag_icon.dart';
 import '../../../notification/presentation/cubit/notification_prefs_cubit.dart';
-import '../../../config/presentation/cubit/config_cubit.dart';
 import '../widgets/theme_picker.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -28,10 +27,6 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final current = AppLanguage.fromLocale(context.watch<LocaleCubit>().state);
-    final enabledCodes = context.watch<ConfigCubit>().state.supportedLocales;
-    final languages = AppLanguage.values
-        .where((language) => enabledCodes.contains(language.code))
-        .toList();
     final themeMode = context.watch<ThemeCubit>().state;
     final isDark = themeMode == ThemeMode.dark;
 
@@ -66,7 +61,7 @@ class SettingsPage extends StatelessWidget {
             _SectionLabel(l10n.settingsLanguage),
             _LanguageGrid(
               current: current,
-              languages: languages,
+              languages: AppLanguage.values,
               onPick: (lang) {
                 if (lang == current) return;
                 HapticFeedback.selectionClick();

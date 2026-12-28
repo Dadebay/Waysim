@@ -17,8 +17,9 @@ import '../features/auth/presentation/cubit/auth_cubit.dart';
 import 'router/app_routes.dart';
 import '../features/catalog/presentation/cubit/catalog_cubit.dart';
 import '../features/config/presentation/cubit/config_cubit.dart';
-import '../features/config/domain/entities/app_config.dart';
 import '../features/esim/presentation/cubit/esim_list_cubit.dart';
+import '../features/onboarding/intro_gate.dart';
+import '../features/rewards/presentation/view/reward_events_host.dart';
 import '../features/notification/presentation/cubit/notification_prefs_cubit.dart';
 import '../features/wallet/presentation/cubit/wallet_cubit.dart';
 import '../core/theme/app_theme.dart';
@@ -36,7 +37,10 @@ import 'cubit/theme_cubit.dart';
 import 'router/app_router.dart';
 
 class App extends StatefulWidget {
-  const App({super.key});
+  const App({super.key, this.intro = false});
+
+  /// Shows the brand intro and the first-start slides over the app.
+  final bool intro;
 
   @override
   State<App> createState() => _AppState();
@@ -57,7 +61,6 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _trackScreen();
-      _syncLocale(getIt<ConfigCubit>().state);
       if (getIt<AuthCubit>().state.signedOutRemotely) {
         _showRemoteSignOut();
       }
@@ -136,18 +139,6 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     }
   }
 
-  void _syncLocale(AppConfig config) {
-    if (config.supportedLocales.isEmpty) return;
-    final localeCubit = getIt<LocaleCubit>();
-    if (config.supportedLocales.contains(localeCubit.state.languageCode)) {
-      return;
-    }
-    final fallback = config.supportedLocales.contains(config.defaultLocale)
-        ? config.defaultLocale
-        : config.supportedLocales.first;
-    localeCubit.setLocale(Locale(fallback));
-  }
-
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
@@ -171,43 +162,46 @@ class _AppState extends State<App> with WidgetsBindingObserver {
         listenWhen: (previous, current) =>
             !previous.signedOutRemotely && current.signedOutRemotely,
         listener: (_, _) => _showRemoteSignOut(),
-        child: BlocListener<ConfigCubit, AppConfig>(
-          listener: (_, config) => _syncLocale(config),
-          child: BlocBuilder<ThemeCubit, ThemeMode>(
-            builder: (context, themeMode) {
-              return BlocBuilder<LocaleCubit, Locale>(
-                builder: (context, locale) {
-                  return MaterialApp.router(
-                    title: AppConstants.appName,
-                    debugShowCheckedModeBanner: false,
-                    routerConfig: _router,
-                    builder: (context, child) => _SystemBars(
-                      child: AppCrossfade(
-                        child: ConnectionGate(
-                          child: ForceUpdateGate(
-                            child: child ?? const SizedBox.shrink(),
-                          ),
+        child: BlocBuilder<ThemeCubit, ThemeMode>(
+          builder: (context, themeMode) {
+            return BlocBuilder<LocaleCubit, Locale>(
+              builder: (context, locale) {
+                return MaterialApp.router(
+                  title: AppConstants.appName,
+                  debugShowCheckedModeBanner: false,
+                  routerConfig: _router,
+                  builder: (context, child) {
+                    final app = ConnectionGate(
+                      child: ForceUpdateGate(
+                        child: RewardEventsHost(
+                          router: _router,
+                          child: child ?? const SizedBox.shrink(),
                         ),
                       ),
-                    ),
-                    theme: AppTheme.light,
-                    darkTheme: AppTheme.dark,
-                    themeMode: themeMode,
-                    themeAnimationDuration: AppConstants.themeFallbackAnimation,
-                    themeAnimationCurve: Curves.easeOutCubic,
-                    locale: locale,
-                    supportedLocales: AppLocalizations.supportedLocales,
-                    localizationsDelegates: const [
-                      AppLocalizations.delegate,
-                      GlobalMaterialLocalizations.delegate,
-                      GlobalWidgetsLocalizations.delegate,
-                      GlobalCupertinoLocalizations.delegate,
-                    ],
-                  );
-                },
-              );
-            },
-          ),
+                    );
+                    return _SystemBars(
+                      child: AppCrossfade(
+                        child: widget.intro ? IntroGate(child: app) : app,
+                      ),
+                    );
+                  },
+                  theme: AppTheme.light,
+                  darkTheme: AppTheme.dark,
+                  themeMode: themeMode,
+                  themeAnimationDuration: AppConstants.themeFallbackAnimation,
+                  themeAnimationCurve: Curves.easeOutCubic,
+                  locale: locale,
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  localizationsDelegates: const [
+                    AppLocalizations.delegate,
+                    GlobalMaterialLocalizations.delegate,
+                    GlobalWidgetsLocalizations.delegate,
+                    GlobalCupertinoLocalizations.delegate,
+                  ],
+                );
+              },
+            );
+          },
         ),
       ),
     );

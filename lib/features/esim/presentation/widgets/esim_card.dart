@@ -14,6 +14,7 @@ import '../../../../core/widgets/flag_icon.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/usage_progress.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../rewards/presentation/widgets/rewards_widgets.dart';
 import '../../domain/entities/esim.dart';
 import '../esim_labels.dart';
 
@@ -78,6 +79,14 @@ class EsimCard extends StatelessWidget {
               ),
             ),
           ),
+          if (esim.gift?.from case final from?
+              when rewardsEnabled(context)) ...[
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              l10n.giftFrom(from.nickname),
+              style: context.text.bodySm.copyWith(color: c.link),
+            ),
+          ],
           ..._details(context, l10n, now),
         ],
       ),

@@ -117,15 +117,19 @@ class ApiLogInterceptor extends Interceptor {
       'iccid',
       'eid',
       'text',
-      'payAddress',
-      'payExtraId',
-      'qrValue',
+      'paymentIntentClientSecret',
+      'customerSessionClientSecret',
     };
     if (value is Map) {
       return value.map(
         (key, item) => MapEntry(
           key,
-          sensitive.contains(key) ? '[redacted]' : _redact(item),
+          sensitive.contains(key) ||
+                  // A gift note is private; an error `message` stays readable.
+                  (key == 'message' &&
+                      (value.containsKey('to') || value.containsKey('wrap')))
+              ? '[redacted]'
+              : _redact(item),
         ),
       );
     }

@@ -114,14 +114,14 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
 
-    for (final code in ['en', 'ru', 'zh', 'es', 'fr']) {
+    for (final locale in AppLocalizations.supportedLocales) {
       await tester.pumpWidget(
-        host(FakeNetworkInfo(connected: false), locale: Locale(code)),
+        host(FakeNetworkInfo(connected: false), locale: locale),
       );
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
-      expect(find.byKey(offlineScreen), findsOneWidget, reason: code);
-      expect(tester.takeException(), isNull, reason: code);
+      expect(find.byKey(offlineScreen), findsOneWidget, reason: '$locale');
+      expect(tester.takeException(), isNull, reason: '$locale');
     }
     await tester.pumpWidget(const SizedBox());
   });

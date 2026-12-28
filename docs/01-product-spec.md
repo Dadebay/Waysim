@@ -88,7 +88,7 @@ pull-to-refresh.
   180 gün uygulama açılmazsa oturum biter.
 - Girişli profil: isim, e-posta, **ID A0123**, **Баланс $X + Пополнить**, Заказы, Пригласить друзей (+$3), Мои устройства,
   Настройки, Подробнее, **Удалить аккаунт** (App Store zorunlu, kodla onay), Выйти.
-- **Ayarlar:** Dil (5 dil, bayrakla), Tema (Светлая/Тёмная), Bildirimler (Статус eSIM/баланс/расход; Новости и предложения).
+- **Ayarlar:** Dil (19 dil, bayrakla; ilk açılış telefon dilinde, desteklenmiyorsa İngilizce), Tema (Светлая/Тёмная), Bildirimler (Статус eSIM/баланс/расход; Новости и предложения).
 - **Подробнее:** 6 yasal belge (waysim.co'dan: Общие положения, Условия использования, Политика возврата, Допустимое использование,
   Конфиденциальность, Cookie) + "О приложении" (sürüm) + açık kaynak lisansları.
 - **Hesap silme:** geri alınamaz; bakiye + bonus yanar, kurulmamış paketler iade edilmeden iptal, kurulu eSIM'ler süre sonuna kadar çalışır,
@@ -96,14 +96,13 @@ pull-to-refresh.
 
 ## 7. Bakiye ve yükleme
 
-- Tutarlar $10 / $20 / $50 / $100 + özel tutar (sunucu limitleri; öneri **$5–$500**).
-- **PayPal:** sipariş sunucuda oluşur; ödeme gömülü tarayıcıda (SFSafariViewController / Custom Tabs, `url_launcher`);
-  bakiye **capture + sunucu doğrulamasından sonra** eklenir. İade/itirazlar webhook ile bakiyeden düşer.
-- **Kripto:** sunucu fatura açar → ekranda coin + ağ (USDT/TRC-20), tam tutar, adres, QR, sayaç, durum çubuğu
-  (**Ожидаем → Подтверждения N из M → Зачислено**). Eksik/fazla/geç ödeme → "На проверке". Ekran kapatılabilir, push gelir.
+- Tutarlar $5 / $10 / $20 / $50 / $100 (mağaza ürünleri; özel tutar mağazada mümkün değil).
+- **Uygulama içi satın alma (RevenueCat):** ödeme App Store / Google Play penceresinde yapılır; bakiye yalnız
+  **sunucu onayından sonra** (RevenueCat webhook'u) eklenir. eSIM her zaman bakiyeden ödenir.
+  Backend sözleşmesi: [revenuecat-backend](api/revenuecat-backend.md).
 - Bir ödeme **tam bir kez** yüklenir; sonrasında push + satın almaya dönüş.
 - Metin: *"Баланс тратится только на eSIM-пакеты и не выводится…Платёжный сервис может взять комиссию."*
-- ⚠️ **Mağaza riski:** App Store/Google Play'in dahili bakiye ve kripto kuralları ödeme geliştirmesinden **önce** kontrol edilmeli (TZ açık soru).
+- ⚠️ **Mağaza riski:** App Store/Google Play'in dahili bakiye kuralları ödeme geliştirmesinden **önce** kontrol edilmeli (TZ açık soru).
 
 ## 8. Siparişler
 

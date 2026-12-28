@@ -12,11 +12,21 @@ import '../../../core/services/esim_compatibility.dart';
 import '../../../core/services/esim_support_cubit.dart';
 import '../../../core/utils/extensions/context_extensions.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../auth/presentation/cubit/auth_cubit.dart';
 import '../../catalog/presentation/widgets/compat_banner.dart';
 import '../../config/presentation/cubit/config_cubit.dart';
 import '../../wallet/presentation/cubit/wallet_cubit.dart';
+import '../domain/entities/order_entities.dart';
+import 'cubit/quote_cubit.dart';
 import 'purchase_subject.dart';
 import 'widgets/confirm_sheet.dart';
+
+/// The confirm sheet is not a route, so the reward screens watch this.
+final checkoutSheetOpen = ValueNotifier(false);
+
+/// Set while the catalog is open from a friend's profile: a checkout there
+/// starts as a gift for them, until one is paid.
+String? giftFriendId;
 
 Future<bool> startPurchase(
   BuildContext context,
@@ -39,20 +49,41 @@ Future<bool> startPurchase(
 
   unawaited(getIt<WalletCubit>().refresh());
 
+  // Kept across a top-up detour, so the choices in the sheet survive it.
+  final quotes =
+      !subject.isTopUp &&
+          (context.read<AuthCubit>().state.user?.rewards.enabled ?? false)
+      ? getIt<QuoteCubit>(
+          param1: subject.package.id,
+          param2: subject.package.purchaseDays,
+        )
+      : null;
+
+  if (giftFriendId case final id? when quotes != null) {
+    quotes.extras = OrderExtras(gift: GiftRequest(to: id));
+  }
   while (true) {
     if (!context.mounted) return false;
-    final result = await showConfirmSheet(context, subject);
+    checkoutSheetOpen.value = true;
+    final ConfirmResult? result;
+    try {
+      result = await showConfirmSheet(context, subject, quotes: quotes);
+    } finally {
+      checkoutSheetOpen.value = false;
+    }
     if (!context.mounted) return false;
     switch (result) {
-      case ConfirmPay():
+      case ConfirmPay(:final extras, :final quote):
+        giftFriendId = null;
+        unawaited(quotes?.close());
         getIt<AnalyticsService>().startedCheckout(
           packageId: subject.package.id,
-          price: subject.package.price,
+          price: quote?.amount ?? subject.package.price,
           addOn: subject.isTopUp,
         );
         final done = await context.push<bool>(
           AppRoute.purchase.path,
-          extra: subject,
+          extra: quote == null ? subject : subject.withOrder(extras, quote),
         );
         return done ?? false;
       case ConfirmTopUp(:final missing):

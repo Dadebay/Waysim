@@ -108,13 +108,25 @@ class _Content extends StatelessWidget {
     final l10n = context.l10n;
     final c = context.colors;
     final reward = info.reward.format(withCents: info.reward.cents % 100 != 0);
-    final rules = [
-      l10n.referralRule1,
-      l10n.referralRule2,
-      l10n.referralRule3,
-      l10n.referralRule4,
-      l10n.referralRule5,
-    ];
+    final coins = info.coins;
+    final heroTitle = coins == null
+        ? l10n.referralHeroTitle(reward)
+        : l10n.referralCoinsHero(l10n.coinsCount(coins.inviter));
+    final heroBody = coins == null
+        ? l10n.referralHeroBody(reward)
+        : l10n.referralCoinsBody(
+            l10n.coinsCount(coins.invitee),
+            coins.minPurchase.format(),
+          );
+    final rules = coins == null
+        ? [
+            l10n.referralRule1,
+            l10n.referralRule2,
+            l10n.referralRule3,
+            l10n.referralRule4,
+            l10n.referralRule5,
+          ]
+        : [heroBody, l10n.referralCoinsLimit(coins.perYear)];
 
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.page),
@@ -181,12 +193,12 @@ class _Content extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.referralHeroTitle(reward),
+                      heroTitle,
                       style: context.text.h1.copyWith(color: c.textOnPrimary),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      l10n.referralHeroBody(reward),
+                      heroBody,
                       style: context.text.bodySm.copyWith(
                         color: c.textOnPrimary.withValues(alpha: 0.85),
                       ),
@@ -306,7 +318,9 @@ class _Content extends StatelessWidget {
             _Stat(l10n.referralStatInvited, '${info.invited}'),
             _Stat(
               l10n.referralStatCredited,
-              info.credited.format(),
+              coins == null
+                  ? info.credited.format()
+                  : l10n.coinsCount(coins.earned),
               color: c.success,
             ),
             _Stat(l10n.referralStatPending, '${info.pending}'),
@@ -494,7 +508,10 @@ class _Stat extends StatelessWidget {
               label,
               style: context.text.caption.copyWith(color: c.textSecondary),
             ),
-            Text(value, style: context.text.h1.copyWith(color: color)),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(value, style: context.text.h1.copyWith(color: color)),
+            ),
           ],
         ),
       ),
@@ -514,7 +531,9 @@ class _InviteTile extends StatelessWidget {
     final (label, fg, bg) = switch (invite.status) {
       InviteStatus.credited => (
         l10n.referralInviteCredited(
-          invite.reward?.format(withCents: false) ?? '',
+          invite.coins > 0
+              ? l10n.coinsCount(invite.coins)
+              : invite.reward?.format(withCents: false) ?? '',
         ),
         c.successText,
         c.successSubtle,
@@ -540,7 +559,7 @@ class _InviteTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  invite.maskedEmail,
+                  invite.nickname ?? invite.maskedEmail,
                   style: context.text.bodyMed.copyWith(
                     fontWeight: FontWeight.w700,
                   ),

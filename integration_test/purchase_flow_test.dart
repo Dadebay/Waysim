@@ -15,6 +15,10 @@ void main() {
   testWidgets('a guest buys a plan and gets an eSIM', (tester) async {
     app.main();
     await settle(tester);
+    await tester.pump(const Duration(seconds: 3));
+    await settle(tester);
+    await tester.tap(find.text('Skip'));
+    await settle(tester);
 
     await tester.tap(find.text('Where do you need an eSIM?'));
     await settle(tester);

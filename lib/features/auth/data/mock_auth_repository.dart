@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import '../../../core/storage/secure_storage.dart';
 import '../../../core/utils/result.dart';
 import '../../../mock/mock_backend.dart';
@@ -54,6 +57,13 @@ class MockAuthRepository implements AuthRepository {
 
   @override
   Future<Result<User>> updateName(String name) => _backend.updateName(name);
+
+  @override
+  Future<Result<User>> uploadAvatar(Uint8List bytes, String filename) =>
+      _backend.setAvatar('data:image/jpeg;base64,${base64Encode(bytes)}');
+
+  @override
+  Future<Result<User>> deleteAvatar() => _backend.setAvatar(null);
 
   @override
   Future<Result<void>> registerPushToken(String token) async =>

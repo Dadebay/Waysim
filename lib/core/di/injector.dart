@@ -39,6 +39,17 @@ import '../../features/purchase/data/mock_purchase_repository.dart';
 import '../../features/purchase/data/api_purchase_repository.dart';
 import '../../features/purchase/domain/repositories/purchase_repository.dart';
 import '../../features/purchase/presentation/cubit/purchase_cubit.dart';
+import '../../features/friends/data/api_friends_repository.dart';
+import '../../features/friends/data/mock_friends_repository.dart';
+import '../../features/friends/domain/entities/friends_entities.dart';
+import '../../features/friends/domain/repositories/friends_repository.dart';
+import '../../features/friends/presentation/cubit/add_friend_cubit.dart';
+import '../../features/purchase/presentation/cubit/quote_cubit.dart';
+import '../../features/rewards/data/api_rewards_repository.dart';
+import '../../features/rewards/data/mock_rewards_repository.dart';
+import '../../features/rewards/domain/entities/rewards_entities.dart';
+import '../../features/rewards/domain/repositories/rewards_repository.dart';
+import '../../features/rewards/presentation/cubit/reward_events_cubit.dart';
 import '../../features/referral/data/mock_referral_repository.dart';
 import '../../features/referral/data/api_referral_repository.dart';
 import '../../features/referral/domain/entities/referral.dart';
@@ -55,8 +66,10 @@ import '../../features/wallet/presentation/cubit/top_up_cubit.dart';
 import '../../features/wallet/presentation/cubit/wallet_cubit.dart';
 import '../../mock/mock_backend.dart';
 import '../bloc/async_cubit.dart';
+import '../utils/result.dart';
 import '../services/analytics_service.dart';
 import '../services/app_attestation.dart';
+import '../services/store_purchases.dart';
 import '../services/crash_report.dart';
 import '../services/device_context.dart';
 import '../services/fcm_push_service.dart';
@@ -119,6 +132,11 @@ void _registerCore() {
     )
     ..registerLazySingleton<NetworkInfo>(
       () => NetworkInfoImpl(getIt<Connectivity>()),
+    )
+    ..registerLazySingleton<StorePurchases>(
+      () => _useMockApi
+          ? MockStorePurchases(getIt<MockBackend>().creditTopUp)
+          : RevenueCatPurchases(),
     )
     ..registerLazySingleton<AppAttestation>(
       () =>
@@ -186,6 +204,7 @@ void _registerCore() {
         getIt<SecureStorage>(),
         getIt<LocalStorage>(),
         getIt<DeviceContext>(),
+        compatibility: getIt<EsimCompatibility>(),
       ),
     )
     ..registerLazySingleton<Dio>(
@@ -224,10 +243,17 @@ void _registerGlobalCubits() {
 }
 
 class PurchaseArgs {
-  const PurchaseArgs(this.package, {this.esimId});
+  const PurchaseArgs(
+    this.package, {
+    this.esimId,
+    this.extras = const OrderExtras(),
+    this.quote,
+  });
 
   final EsimPackage package;
   final String? esimId;
+  final OrderExtras extras;
+  final OrderQuote? quote;
 }
 
 void _registerFeatures() {
@@ -266,6 +292,12 @@ void _registerRepositories() {
       ..registerLazySingleton<ReferralRepository>(
         () => ApiReferralRepository(getIt<ApiClient>()),
       )
+      ..registerLazySingleton<RewardsRepository>(
+        () => ApiRewardsRepository(getIt<ApiClient>()),
+      )
+      ..registerLazySingleton<FriendsRepository>(
+        () => ApiFriendsRepository(getIt<ApiClient>()),
+      )
       ..registerLazySingleton<ConfigRepository>(
         () => ApiConfigRepository(
           getIt<ApiClient>(instanceName: 'publicApi'),
@@ -302,6 +334,12 @@ void _registerRepositories() {
     )
     ..registerLazySingleton<ReferralRepository>(
       () => MockReferralRepository(getIt<MockBackend>()),
+    )
+    ..registerLazySingleton<RewardsRepository>(
+      () => MockRewardsRepository(getIt<MockBackend>()),
+    )
+    ..registerLazySingleton<FriendsRepository>(
+      () => MockFriendsRepository(getIt<MockBackend>()),
     )
     ..registerLazySingleton<ConfigRepository>(
       () => MockConfigRepository(getIt<MockBackend>()),
@@ -397,6 +435,8 @@ void _registerScreenCubits() {
         analytics: getIt<AnalyticsService>(),
         package: args.package,
         esimId: args.esimId,
+        extras: args.extras,
+        quote: args.quote,
       ),
     )
     ..registerFactoryParam<TopUpCubit, int?, void>(
@@ -404,7 +444,9 @@ void _registerScreenCubits() {
         repository: getIt<WalletRepository>(),
         wallet: getIt<WalletCubit>(),
         analytics: getIt<AnalyticsService>(),
-        initialAmount: initialCents == null ? null : Money(initialCents),
+        store: getIt<StorePurchases>(),
+        userId: getIt<AuthCubit>().state.user?.publicId,
+        needed: initialCents == null ? null : Money(initialCents),
       ),
     )
     ..registerFactoryParam<AsyncCubit<List<EsimPackage>>, String, void>(
@@ -418,6 +460,57 @@ void _registerScreenCubits() {
     )
     ..registerFactoryParam<AsyncCubit<List<WalletOrder>>, OrderType, void>(
       (type, _) => AsyncCubit(() => getIt<WalletRepository>().orders(type)),
+    )
+    ..registerFactory<AsyncCubit<RewardsSummary>>(
+      () => AsyncCubit(getIt<RewardsRepository>().summary),
+    )
+    ..registerFactory<AsyncCubit<TicketCollection>>(
+      () => AsyncCubit(getIt<RewardsRepository>().tickets),
+    )
+    ..registerFactory<AsyncCubit<List<CoinEntry>>>(
+      () => AsyncCubit(getIt<RewardsRepository>().coinEntries),
+    )
+    ..registerFactory<AsyncCubit<(RewardsSummary, List<CoinEntry>)>>(
+      () => AsyncCubit(() async {
+        final repository = getIt<RewardsRepository>();
+        final entries = repository.coinEntries();
+        final summary = await repository.summary();
+        return switch (summary) {
+          Success(:final data) => (await entries).fold(
+            (list) => Success((data, list)),
+            Error.new,
+          ),
+          Error(:final failure) => Error(failure),
+        };
+      }),
+    )
+    ..registerFactory<RewardEventsCubit>(
+      () => RewardEventsCubit(getIt<RewardsRepository>()),
+    )
+    ..registerFactory<AsyncCubit<FriendsOverview>>(
+      () => AsyncCubit(getIt<FriendsRepository>().overview),
+    )
+    ..registerFactory<AsyncCubit<List<Person>>>(
+      () => AsyncCubit(getIt<FriendsRepository>().blocked),
+    )
+    ..registerFactoryParam<AsyncCubit<FriendProfile>, String, void>(
+      (id, _) => AsyncCubit(() => getIt<FriendsRepository>().profile(id)),
+    )
+    ..registerFactoryParam<AsyncCubit<List<Gift>>, GiftBox, void>(
+      (box, _) => AsyncCubit(() => getIt<FriendsRepository>().gifts(box: box)),
+    )
+    ..registerFactoryParam<AsyncCubit<Gift>, String, void>(
+      (id, _) => AsyncCubit(() => getIt<FriendsRepository>().gift(id)),
+    )
+    ..registerFactory<AddFriendCubit>(
+      () => AddFriendCubit(getIt<FriendsRepository>()),
+    )
+    ..registerFactoryParam<QuoteCubit, String, int?>(
+      (packageId, days) => QuoteCubit(
+        getIt<PurchaseRepository>(),
+        packageId: packageId,
+        days: days,
+      ),
     )
     ..registerFactory<AsyncCubit<ReferralInfo>>(
       () => AsyncCubit(getIt<ReferralRepository>().load),

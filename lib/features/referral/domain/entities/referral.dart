@@ -10,15 +10,52 @@ class Invite extends Equatable {
     required this.registeredAt,
     required this.status,
     this.reward,
+    this.nickname,
+    this.avatarUrl,
+    this.hasEsim = false,
+    this.coins = 0,
   });
 
   final String maskedEmail;
   final DateTime registeredAt;
   final InviteStatus status;
   final Money? reward;
+  final String? nickname;
+  final String? avatarUrl;
+  final bool hasEsim;
+  final int coins;
 
   @override
-  List<Object?> get props => [maskedEmail, registeredAt, status, reward];
+  List<Object?> get props => [
+    maskedEmail,
+    registeredAt,
+    status,
+    reward,
+    nickname,
+    avatarUrl,
+    hasEsim,
+    coins,
+  ];
+}
+
+/// The invite reward while Way Coin is on.
+class ReferralCoins extends Equatable {
+  const ReferralCoins({
+    required this.inviter,
+    required this.invitee,
+    required this.minPurchase,
+    required this.perYear,
+    this.earned = 0,
+  });
+
+  final int inviter;
+  final int invitee;
+  final Money minPurchase;
+  final int perYear;
+  final int earned;
+
+  @override
+  List<Object?> get props => [inviter, invitee, minPurchase, perYear, earned];
 }
 
 class ReferralInfo extends Equatable {
@@ -33,8 +70,11 @@ class ReferralInfo extends Equatable {
     required this.invites,
     this.enabled = true,
     this.rulesText,
+    this.coins,
   });
 
+  /// Null: the money bonus, as without Way Coin.
+  final ReferralCoins? coins;
   final bool enabled;
   final String? rulesText;
   final String code;
@@ -57,5 +97,6 @@ class ReferralInfo extends Equatable {
     pending,
     rejected,
     invites,
+    coins,
   ];
 }

@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/utils/formatters/money.dart';
 import '../../catalog/domain/entities/esim_package.dart';
+import '../domain/entities/order_entities.dart';
 
 class PurchaseSubject extends Equatable {
   const PurchaseSubject({
@@ -9,6 +11,8 @@ class PurchaseSubject extends Equatable {
     required this.planLine,
     this.flagCode,
     this.esimId,
+    this.extras = const OrderExtras(),
+    this.quote,
   });
 
   final EsimPackage package;
@@ -21,8 +25,35 @@ class PurchaseSubject extends Equatable {
 
   final String? esimId;
 
+  final OrderExtras extras;
+
+  /// The server's quote for [extras].
+  final OrderQuote? quote;
+
   bool get isTopUp => esimId != null;
 
+  /// Before coins, both eSIMs of an `alsoGift` included.
+  Money get total => quote?.amount ?? package.price;
+
+  PurchaseSubject withOrder(OrderExtras extras, OrderQuote quote) =>
+      PurchaseSubject(
+        package: package,
+        title: title,
+        planLine: planLine,
+        flagCode: flagCode,
+        esimId: esimId,
+        extras: extras,
+        quote: quote,
+      );
+
   @override
-  List<Object?> get props => [package, title, planLine, flagCode, esimId];
+  List<Object?> get props => [
+    package,
+    title,
+    planLine,
+    flagCode,
+    esimId,
+    extras,
+    quote,
+  ];
 }

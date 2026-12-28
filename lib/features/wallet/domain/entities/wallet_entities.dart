@@ -1,16 +1,35 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/utils/formatters/money.dart';
+import '../../../friends/domain/entities/friends_entities.dart';
 
 enum OrderType { purchase, topUp }
 
 enum OrderOutcome {
   completed,
   failedRefunded,
+  refunded,
   pending,
   processing,
   review,
   failed,
+}
+
+class OrderGift extends Equatable {
+  const OrderGift({
+    this.to,
+    this.wrap,
+    this.message,
+    this.status = GiftStatus.unknown,
+  });
+
+  final Person? to;
+  final String? wrap;
+  final String? message;
+  final GiftStatus status;
+
+  @override
+  List<Object?> get props => [to, wrap, message, status];
 }
 
 class WalletOrder extends Equatable {
@@ -30,8 +49,12 @@ class WalletOrder extends Equatable {
     this.days,
     this.unlimited = false,
     this.addOn = false,
-    this.method,
+    this.payment,
     this.serverTitle,
+    this.coinsSpent = 0,
+    this.cash,
+    this.gift,
+    this.isGift = false,
   });
 
   final String number;
@@ -52,8 +75,21 @@ class WalletOrder extends Equatable {
 
   final bool addOn;
 
-  final TopUpMethod? method;
+  /// Set for a card payment, null for an order.
+  final PaymentInfo? payment;
   final String? serverTitle;
+
+  final int coinsSpent;
+
+  /// The part paid with money; null when the server does not say.
+  final Money? cash;
+  final OrderGift? gift;
+
+  /// Bought for a friend: there is no eSIM of mine behind it.
+  final bool isGift;
+
+  /// What left the balance: coins are not money.
+  Money get charged => coinsSpent > 0 ? cash ?? amount : amount;
 
   String nameFor(String language) =>
       destinationNames[language] ?? destinationNames['en'] ?? '';
@@ -75,12 +111,27 @@ class WalletOrder extends Equatable {
     days,
     unlimited,
     addOn,
-    method,
+    payment,
     serverTitle,
+    coinsSpent,
+    cash,
+    gift,
+    isGift,
   ];
 }
 
-enum TopUpMethod { paypal, crypto }
+class PaymentInfo extends Equatable {
+  const PaymentInfo({this.card, this.isOrder = false});
+
+  /// "Visa •••• 4242 · Apple Pay"; null until the card is known.
+  final String? card;
+
+  /// Paid for an order directly instead of topping up the balance.
+  final bool isOrder;
+
+  @override
+  List<Object?> get props => [card, isOrder];
+}
 
 enum TopUpStatus {
   waiting,
@@ -89,173 +140,60 @@ enum TopUpStatus {
   credited,
   review,
   expired,
+  refunded,
   failed,
 }
 
 class TopUpSession extends Equatable {
   const TopUpSession({
     required this.id,
-    required this.method,
     required this.amount,
     this.publicNo,
     this.rawStatus,
     this.createdAt,
     this.creditedAt,
-    this.checkoutUrl,
-    this.crypto,
+    this.info = const PaymentInfo(),
     this.status = TopUpStatus.waiting,
     this.creditedAmount,
+    this.refunded = const Money.zero(),
+    this.orderId,
+    this.orderError,
   });
 
   final String id;
   final int? publicNo;
-  final TopUpMethod method;
   final Money amount;
   final String? rawStatus;
   final DateTime? createdAt;
   final DateTime? creditedAt;
+  final PaymentInfo info;
 
-  final Uri? checkoutUrl;
-
-  final CryptoInvoice? crypto;
   final TopUpStatus status;
   final Money? creditedAmount;
+  final Money refunded;
+
+  final String? orderId;
+
+  /// Why the paid order could not be placed; the money is on the balance then.
+  final String? orderError;
 
   @override
   List<Object?> get props => [
     id,
     publicNo,
-    method,
     amount,
     rawStatus,
     createdAt,
     creditedAt,
-    checkoutUrl,
-    crypto,
+    info,
     status,
     creditedAmount,
+    refunded,
+    orderId,
+    orderError,
   ];
 
   @override
   String toString() =>
       'TopUpSession(id: $id, publicNo: $publicNo, status: ${status.name}, amount: $amount)';
-}
-
-class CryptoInvoice extends Equatable {
-  const CryptoInvoice({
-    required this.coin,
-    required this.network,
-    required this.address,
-    required this.amountText,
-    required this.rateText,
-    required this.expiresAt,
-    required this.requiredConfirmations,
-    this.paidAmountText,
-    this.providerStatus,
-    this.feeCents,
-    this.totalCents,
-    this.txid,
-    this.memo,
-    this.qrValue,
-  });
-
-  final String coin;
-  final String network;
-  final String address;
-
-  final String amountText;
-  final String? paidAmountText;
-  final String? providerStatus;
-  final int? feeCents;
-  final int? totalCents;
-  final String? txid;
-
-  final String rateText;
-  final DateTime expiresAt;
-  final int requiredConfirmations;
-  final String? memo;
-  final String? qrValue;
-
-  @override
-  List<Object?> get props => [
-    coin,
-    network,
-    address,
-    amountText,
-    paidAmountText,
-    providerStatus,
-    feeCents,
-    totalCents,
-    txid,
-    rateText,
-    expiresAt,
-    requiredConfirmations,
-    memo,
-    qrValue,
-  ];
-
-  @override
-  String toString() =>
-      'CryptoInvoice(coin: $coin, network: $network, amount: $amountText, paid: $paidAmountText)';
-}
-
-class TopUpProgress extends Equatable {
-  const TopUpProgress(
-    this.status, {
-    this.confirmations = 0,
-    this.creditedAmount,
-  });
-
-  final TopUpStatus status;
-  final Money? creditedAmount;
-  final int confirmations;
-
-  @override
-  List<Object?> get props => [status, confirmations, creditedAmount];
-}
-
-class CryptoOption extends Equatable {
-  const CryptoOption(
-    this.coin,
-    this.network, {
-    this.code,
-    this.minCents,
-    this.logoUrl,
-    this.feeOnTop = false,
-  });
-
-  final String coin;
-  final String network;
-  final String? code;
-  final int? minCents;
-  final String? logoUrl;
-
-  final bool feeOnTop;
-
-  static const usdtTrc20 = CryptoOption('USDT', 'TRC-20');
-  static const usdtBep20 = CryptoOption('USDT', 'BEP-20');
-
-  String get label => '$coin · $network';
-
-  @override
-  List<Object?> get props => [coin, network, code, minCents, logoUrl, feeOnTop];
-}
-
-class WalletOptions {
-  const WalletOptions({
-    this.minCents = 100,
-    this.maxCents = 50000,
-    this.methods = const [TopUpMethod.paypal, TopUpMethod.crypto],
-    this.currencies = const [
-      CryptoOption.usdtTrc20,
-      CryptoOption('USDT', 'ERC-20'),
-      CryptoOption('USDC', 'ERC-20'),
-    ],
-    this.pending,
-  });
-  final int minCents;
-  final int maxCents;
-  final List<TopUpMethod> methods;
-  final List<CryptoOption> currencies;
-  final TopUpSession? pending;
 }

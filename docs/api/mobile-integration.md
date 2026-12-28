@@ -16,7 +16,7 @@ Sources: [mobile contract](client-api.md), [Postman collection](waysim-client-ap
 | eSIM | `GET /v1/esims`, `/esims/:id`, `POST /esims/:id/refresh` | Current/archive lists, real installation/QR credentials, usage and supplier refresh. Installation state is never fabricated by a tap. |
 | eSIM top-ups | `GET/POST /v1/esims/:id/topups` | Available extensions, server restrictions and order completion tracking. |
 | Balance | `GET /v1/wallet` | Authoritative balance, amount limits and resumable pending payment. |
-| Payments | `GET /v1/payments/methods`, `/payments/crypto/currencies`, `POST /v1/payments`, `GET /v1/payments`, `/payments/:id` | Enabled methods, dynamic coin/network selector and minimums, exact decimal amount, memo/tag and QR value, idempotent creation, status polling every 10 seconds while foregrounded. Review/failed states never imply credit. |
+| Payments | `GET /v1/payments/methods`, `POST /v1/payments`, `GET /v1/payments`, `/payments/:id` | Stripe PaymentSheet for top-ups and direct plan checkout, idempotent creation, status polling every 2 seconds for about a minute, then a push reports the result. The sheet closing never counts as paid. Review/failed states never imply credit. |
 | Referrals | `GET /v1/referral`, `/referral/invitations`, `/referral/codes/:code` | Server reward, rules, enabled flag, paginated masked invitations and code validation. |
 | Legal | `GET /v1/legal`, `/legal/:doc` | Published document list and localized Markdown including tables/links, in existing legal screens. |
 | Support | `GET /v1/support/thread`, `/support/messages`, `POST /support/messages`, `/support/read` | Signed-in support conversation, existing messages, saved user messages, staff replies, read receipts; polling every 5 seconds while foregrounded. |
@@ -31,7 +31,7 @@ Health probes and `/v1/dev/*` helpers are operational/development endpoints, not
 - Local fixtures and live catalog caches are separate. Guest device identity survives account sign-out; user tokens are cleared when the API rejects the session.
 - `token_expired` refreshes once; a rotated access token is reused by concurrent failed requests. Network failures during refresh keep the session. An expired guest device token triggers registration again.
 - Purchases send `packageId` and optional per-day `days`; money-moving calls use `Idempotency-Key` headers. Success requires a completed order with an eSIM ID. Closing a purchase screen stops polling without cancelling the server order; its eventual result is available in Orders/My eSIM and push notifications.
-- Money uses integer USD cents; crypto payment quantities remain the exact decimal strings from the provider. A successful top-up displays actual `creditedCents` when supplied.
+- Money uses integer USD cents. A successful top-up displays actual `creditedCents` when supplied.
 - All cursor pages are read for the existing lists. Repeated cursors fail rather than looping indefinitely. Search ignores responses superseded by newer input.
 - Payment/session/installation secrets are redacted from HTTP body logs.
 - Locale changes reload server-localized catalog/config and update device/account preferences. Notification settings use the profile values and roll back with an error toast if saving fails.
@@ -44,6 +44,6 @@ flutter analyze
 flutter test
 ```
 
-Contract tests in `test/api/client_api_test.dart` exercise intercepted HTTP responses, including device registration, OTP payloads, per-day prices, idempotency, order polling/refunds, crypto minimums/exact amounts, cursor pages, eSIM installation data, legal/referral content and support reply ordering.
+Contract tests in `test/api/client_api_test.dart` exercise intercepted HTTP responses, including device registration, OTP payloads, per-day prices, idempotency, order polling/refunds, card payments and their orders, cursor pages, eSIM installation data, legal/referral content and support reply ordering.
 
 Read-only live checks returned HTTP 200 for `/v1/meta`, `/v1/legal`, and `/v1/legal/terms`. No real OTP, payment, purchase, support message, account deletion, or device revocation was submitted during implementation. Live email delivery, payment-provider callbacks, supplier provisioning, device push delivery and actual eSIM installation still require testing with the intended backend/account/device. No APK was built.

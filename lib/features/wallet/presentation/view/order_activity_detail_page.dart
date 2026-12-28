@@ -166,6 +166,7 @@ class _OrderContent extends StatelessWidget {
       OrderOutcome.pending => l10n.paymentPending,
       OrderOutcome.processing => l10n.statusProvisioning,
       OrderOutcome.review => l10n.paymentReview,
+      OrderOutcome.refunded => l10n.paymentRefunded,
       OrderOutcome.failed => l10n.statusFailed,
     };
     final title = order.serverTitle?.isNotEmpty == true
@@ -183,7 +184,7 @@ class _OrderContent extends StatelessWidget {
             children: [
               Text(title, style: context.text.bodyMed),
               const SizedBox(height: AppSpacing.sm),
-              Text(order.amount.format(), style: context.text.display),
+              Text(order.charged.format(), style: context.text.display),
               const SizedBox(height: AppSpacing.md),
               Text(
                 status,
@@ -214,6 +215,20 @@ class _OrderContent extends StatelessWidget {
                 value: l10n.orderDate(order.createdAt.toLocal()),
               ),
               _DetailField(label: l10n.detailStatus, value: status),
+              if (order.isGift)
+                _DetailField(
+                  label: l10n.checkoutGiftLine(
+                    order.gift?.to?.nickname ?? l10n.someFriend,
+                  ),
+                  value: [?order.gift?.to?.id, ?order.gift?.message].join('\n'),
+                ),
+              if (order.coinsSpent > 0)
+                _DetailField(
+                  label: l10n.confirmPrice,
+                  value:
+                      '${order.amount.format()} − '
+                      '${l10n.coinsCount(order.coinsSpent)}',
+                ),
               if (order.slug?.isNotEmpty == true)
                 _DetailField(label: l10n.detailPackage, value: order.slug!),
               if (order.failedReason?.isNotEmpty == true)
@@ -279,7 +294,11 @@ class _ActivityContent extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                title?.isNotEmpty == true ? title! : l10n.ordersTabActivity,
+                title?.isNotEmpty == true
+                    ? title!
+                    : kind == 'card_refund'
+                    ? l10n.paymentCardRefund
+                    : l10n.ordersTabActivity,
                 style: context.text.bodyMed,
               ),
               const SizedBox(height: AppSpacing.sm),

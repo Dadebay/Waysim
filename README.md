@@ -11,13 +11,13 @@ Travel eSIM app for iOS and Android. Customers pick a destination, buy a data pl
 ## What the app does
 
 - **Browse and search** destinations and data plans, with prices in the customer's currency.
-- **Buy a plan** and pay from the in-app balance. The balance is topped up with PayPal or crypto.
+- **Buy a plan** from the in-app balance, which is topped up through the App Store or Google Play (RevenueCat).
 - **Install the eSIM**: one tap on iPhones that support it, otherwise by scanning a QR code. The app checks whether the device supports eSIM before checkout.
 - **My eSIMs**: usage, validity and top-up of an existing eSIM.
 - **Account**: sign in with an e-mail code, or keep using the app as a guest. Order history, referral link, notification settings, account deletion.
 - **Support chat** and legal pages.
 - **Push notifications** for eSIM and order updates.
-- **Languages**: English, Russian, Spanish, French, Chinese.
+- **Languages**: 19, listed in `lib/core/localization/app_language.dart`. The app opens in the phone's language, or in English if it is not supported.
 
 ## How it works
 

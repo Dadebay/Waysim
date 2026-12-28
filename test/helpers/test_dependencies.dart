@@ -162,6 +162,7 @@ Future<MockBackend> setUpTestDependencies({
   final mock =
       backend ??
       MockBackend(latency: Duration.zero, purchaseLatency: Duration.zero);
+  mock.rewardEvents = false;
   getIt
     ..registerSingleton<MockBackend>(mock)
     ..registerSingleton<EsimCompatibility>(compatibility ?? FakeCompatibility())

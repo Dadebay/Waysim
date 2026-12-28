@@ -24,6 +24,7 @@ import '../../../../core/widgets/flag_icon.dart';
 import '../../../../core/widgets/segmented_tabs.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/usage_progress.dart';
+import '../../../rewards/presentation/widgets/rewards_widgets.dart';
 import '../../domain/entities/esim.dart';
 import '../cubit/esim_list_cubit.dart';
 import '../esim_install_tracker.dart';
@@ -227,6 +228,19 @@ class _DetailState extends State<_Detail> with WidgetsBindingObserver {
             ],
           ),
         ),
+        if (esim.gift case final gift? when rewardsEnabled(context)) ...[
+          const SizedBox(height: AppSpacing.lg),
+          _SectionCard(
+            key: const ValueKey('esim-gift-card'),
+            child: InfoRow(
+              leading: GiftArt(wrap: gift.wrap, size: 44),
+              title: l10n.giftFrom(gift.from?.nickname ?? l10n.someFriend),
+              subtitle: gift.message,
+              onTap: () =>
+                  context.push(AppRoute.gift.withParams({'id': gift.id})),
+            ),
+          ),
+        ],
         if (!archived && stuck != null) ...[
           const SizedBox(height: AppSpacing.lg),
           _StuckCard(minutes: stuck.inMinutes),

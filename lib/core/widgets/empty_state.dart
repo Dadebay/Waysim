@@ -11,12 +11,14 @@ class EmptyState extends StatelessWidget {
     required this.title,
     this.body,
     this.actions = const [],
+    this.footnote,
   });
 
   final AppIconData icon;
   final String title;
   final String? body;
   final List<Widget> actions;
+  final String? footnote;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +56,14 @@ class EmptyState extends StatelessWidget {
                 if (i > 0) const SizedBox(height: AppSpacing.md),
                 a,
               ],
+            ],
+            if (footnote != null) ...[
+              const SizedBox(height: AppSpacing.lg),
+              SelectableText(
+                footnote!,
+                style: context.text.caption.copyWith(color: c.textSecondary),
+                textAlign: TextAlign.center,
+              ),
             ],
           ],
         ),

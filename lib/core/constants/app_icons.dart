@@ -28,11 +28,7 @@ abstract final class AppIcons {
   static const AppIconData search = HugeIcons.strokeRoundedSearch01;
   static const AppIconData globe = HugeIcons.strokeRoundedGlobe02;
   static const AppIconData wallet = HugeIcons.strokeRoundedWallet01;
-  static const AppIconData paypal = HugeIcons.strokeRoundedPaypal;
-  static const AppIconData googlePay = HugeIcons.strokeRoundedGoogle;
-  static const AppIconData applePay = HugeIcons.strokeRoundedApple;
   static const AppIconData bankCard = HugeIcons.strokeRoundedCreditCard;
-  static const AppIconData crypto = HugeIcons.strokeRoundedBitcoinCircle;
   static const AppIconData gift = HugeIcons.strokeRoundedGift;
   static const AppIconData qrCode = HugeIcons.strokeRoundedQrCode01;
   static const AppIconData phone = HugeIcons.strokeRoundedSmartPhone01;

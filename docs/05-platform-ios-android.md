@@ -23,10 +23,10 @@ Kimlikler (onay bekliyor, bkz. [07](07-open-questions.md)): **`com.waysim.app`**
 | **eSIM tek dokunuş kurulum** | iOS 17.4+: `https://esimsetup.apple.com/esim_qrcode_provisioning?carddata=LPA:1$<SM-DP+>$<kod>` URL'ini `url_launcher` ile (harici uygulama modunda) aç. Eski sürümlerde QR/manuel. **Doğrula:** gerçek cihazda (simulator desteklemez) |
 | eSIM uyumluluğu | `device_info_plus` → `utsname.machine` (ör. `iPhone14,5`) ↔ sunucudaki uyumlu model listesi |
 | `LSApplicationQueriesSchemes` | `mailto`, `https`, `tel` (`canLaunchUrl` için) |
-| Ödeme dönüşü | PayPal: `SFSafariViewController` (`url_launcher` `LaunchMode.inAppBrowserView`) → dönüş `https://waysim.co/pay/return` universal link |
+| Ödeme | RevenueCat (`purchases_flutter`), StoreKit; App Store Connect'te consumable ürünler, In-App Purchase anahtarı RevenueCat'e yüklenir; `--dart-define=REVENUECAT_IOS_KEY=…` |
 | Hesap silme | Uygulama içinden mümkün olmalı (App Store 5.1.1(v)) — profilde var, kodla onaylı |
 | Gizlilik | Runner `PrivacyInfo.xcprivacy` derlemeye giriyor; paketlerin kendi manifest'leri ayrıca mevcut. App Store Connect gizlilik yanıtları gerçek veri akışıyla eşleştirilmeli. |
-| **Mağaza riski** | Dijital içerik değil **hizmet/eSIM** satışı + dahili bakiye: Apple 3.1.1/3.1.3 ve kripto kuralları **ödeme geliştirmesinden önce** kontrol edilmeli |
+| **Mağaza riski** | Dijital içerik değil **hizmet/eSIM** satışı + dahili bakiye: Apple 3.1.1/3.1.3 kuralları **ödeme geliştirmesinden önce** kontrol edilmeli |
 | Jailbreak | tespit → uyarı, referral bonusu yok |
 
 ## Android
@@ -40,7 +40,7 @@ Kimlikler (onay bekliyor, bkz. [07](07-open-questions.md)): **`com.waysim.app`**
 | **eSIM uyumluluğu** | Kotlin `MethodChannel` → `EuiccManager.isEnabled` (`getSystemService(Context.EUICC_SERVICE)`); `<uses-feature android:name="android.hardware.telephony.euicc" android:required="false"/>` (cihazı **eleme**) |
 | eSIM kurulumu (Android) | QR veya manuel SM-DP+ + aktivasyon kodu girişi (Ayarlar → Ağ → SIM → eSIM ekle). Resmi tek-dokunuş intent'i (`EuiccManager.ACTION_START_EUICC_ACTIVATION` benzeri) **araştırılacak/doğrulanacak** — varsayım yapılmadı |
 | Play Integrity | Firebase App Check (Play Integrity sağlayıcısı); `google-services.json` müşteri projesinden |
-| Ödeme dönüşü | PayPal: Chrome Custom Tabs (`url_launcher`) → App Link ile dönüş |
+| Ödeme | RevenueCat (`purchases_flutter`), Google Play Billing; Play Console'da ürünler + RevenueCat servis hesabı; `--dart-define=REVENUECAT_ANDROID_KEY=…` |
 | `<queries>` | `mailto`, `https` için (Android 11+ paket görünürlüğü) |
 | R8/Obfuscation | `--obfuscate --split-debug-info`; Crashlytics symbol upload; ProGuard kuralları (Flutter/Firebase varsayılanları yeterli) |
 | İmzalama | Upload keystore + Play App Signing; `key.properties` repoda **yok** (`.gitignore`) |

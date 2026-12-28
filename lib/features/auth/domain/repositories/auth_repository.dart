@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../../core/utils/result.dart';
 import '../entities/user.dart';
 
@@ -16,6 +18,11 @@ abstract interface class AuthRepository {
   });
 
   Future<Result<User>> updateName(String name);
+
+  /// PNG, JPEG or WebP up to 2 MB, cropped to a square by the caller.
+  Future<Result<User>> uploadAvatar(Uint8List bytes, String filename);
+
+  Future<Result<User>> deleteAvatar();
 
   Future<Result<void>> registerPushToken(String token);
 

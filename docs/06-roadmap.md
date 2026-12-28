@@ -46,6 +46,12 @@ Sayaç: `dart run tool/roadmap_status.dart` (aşağıdaki onay kutularını okur
 - **Test geri bildirimi (28 Eki)** — Uyumluluk Airalo gibi: iPhone XS/XR ve sonrası model kimliğinden doğrudan "Your device supports eSIMs" (EID düğmeleri kaldırıldı; `CTCellularPlanProvisioning` operatör yetkisi olmadan güvenilir sonuç vermiyor). Satır "Check your device" sheet'ini açar: operatör kilidi ve EID nasıl kontrol edilir, Çin/Hong Kong/Makao varyantları uyarısı, ipucu kutusu. "Install eSIM" artık önce eSIM sayfasını açıyor, sonra Apple linkini; link açılamazsa uyarı veriyor. SM-DP+/kod boşluklardan temizleniyor. "Подключение" notu düzeltildi (takılırsa kurulmamıştır → elle kur; "Активация…" kurulumdan sonra normaldir), manuel kartta iPhone yolu (onay kodu boş). Ülke sayfasında paketlerin altında "bazı ülkelerde eSIM varışta etkinleşir" notu. `flutter gen-l10n` çıktısı değişmedi, `flutter analyze` temiz, 247 test geçiyor. Gerçek cihazda (iPhone 12 Pro, iOS 26.6.1) yalnız yerel test için farklı ekip/bundle ID (`com.waysim.app.dev`) ile kuruldu; install düğmesinin Apple ekranında kurulup kurulmadığı henüz doğrulanmadı.
 - **OTP teşhis logları** — iPhone'da kod e-postası geç geliyor/gelmiyor (Android'de anında). Debug konsolunda renkli `[AUTH]` blokları (istek, sunucu yanıtı `resendAfterSeconds`/`ttlSeconds`, süre, hata durum/kod/mesaj; e-posta maskeli), `[APPCHECK]` satırı (token eklendi mi, ne kadar sürdü) ve auth isteklerinde gönderilen başlıkların özeti (değerler değil, var/yok). Yalnız debug'da.
 - **Kayıtta davet kodu alanı** — alan `referral.enabled`'a bağlıydı, ama bu bayrak yalnız oturumlu `/v1/referral`'dan geliyor; misafirde hep kapalı göründüğü için kayıtta alan hiç çıkmıyordu. Artık yalnız root/jailbreak'te gizli; kodu sunucu doğruluyor. Testli.
+- **T8.17 Stripe kart ödemesi (client-api 2026-12)** — kripto/PayPal kaldırıldı; bakiye yükleme ve paket satın alma Stripe PaymentSheet ile. Sonuç yalnız backend durumundan okunur; aynı ödeme anahtarı tekrar kullanılır, sipariş verilemezse para bakiyede kalır ve ekranda söylenir. 3-D Secure dönüşü (`waysim://stripe-redirect`) sayfayı değiştirmez. Client secret'lar loglanmaz. **Gerçek Stripe ödemesi ve cihaz testi yapılmadı.**
+- **T8.21 Açılış ve onboarding** — her açılışta ~2 sn marka animasyonu, ilk açılışta 4 slayt (müşterinin videosundan hareketli WebP; metinler 19 dilde, «Geç» var, hareket azaltmada sabit resim). Uygulama ve bağlantılar arkada çalışır (`IntroGate`).
+- **T8.22 RevenueCat** — Stripe kaldırıldı (T8.17 geçersiz); bakiye App Store / Google Play uygulama içi satın alması ile yüklenir, eSIM bakiyeden ödenir. Anahtar verilmeden mağaza kapalıdır. Backend webhook'u gerekir: `docs/api/revenuecat-backend.md`. RevenueCat'te proje ve Android uygulaması açıldı (2026-12-28). **iOS uygulaması (Apple `.p8` anahtarı), Google servis hesabı, mağaza ürünleri, webhook ve gerçek satın alma henüz yok.**
+- **T8.24 Way Coin** — seviyeler, biletler, coin, arkadaşlar, hediyeler, tek seferlik ekranlar, ödemede coin/hediye, yeni push ve bağlantılar (19 dil). Yalnız `rewards.enabled` açıkken görünür. Profil fotoğrafı, QR ile arkadaş ekleme, tasarımdaki rozet/coin/hediye çizimleri (`assets/rewards/`) ve seviye ayrıntıları eklendi. **Kamera ve fotoğraf seçimi gerçek cihazda, tümü gerçek backend ile denenmedi.**
+- **T8.25 Animasyonlar** — açılış 45, tanıtım 30 kare/sn; tanıtımda kaydırmayı izleyen resim, metin ve logo; yeni seviyede ışın ve konfeti; dolan çubuklar, sayan coinler, başarı işareti, düğme basışı. "Hareketi azalt" açıksa oynamaz. Açılış ekranı lacivert (beyaz parlama yok). **Gerçek cihazda akıcılık ölçülmedi.**
+- **T8.18 / T8.19 Diller** — 14 yeni dil (toplam 19); uygulama telefon dilinde açılır, desteklenmiyorsa İngilizce, kullanıcının seçimi kalıcıdır. Backend 5 dil biliyor: diğer dillerde katalog ve belgeler İngilizce gelir. Yeni çeviriler ana dili konuşan biri tarafından okunmadı. Ana ekranlar 19 dilde küçük telefonda taşma testinden geçiyor. 320 test.
 
 ### Tamamlanmayanlar ve nedeni
 
@@ -154,11 +160,18 @@ Sayaç: `dart run tool/roadmap_status.dart` (aşağıdaki onay kutularını okur
 - [x] **T8.9** `docs/` geri yüklendi (73d137e silmişti); commit'ler Conventional Commits'e göre bölündü
 - [x] **T8.14** Backend güvenlik düzeltmeleri (client-api 2026-11-05): oturum `signedIn` ile belirlenir, destek e-postasında Install ID yok, App Check yalnız backend'in kontrol ettiği 7 POST uçta (+ refresh), `price_changed` + `expectedPriceCents`, `otp_daily_limit` ve `app_check_failed` (çıkış yaptırmaz)
 - [ ] **T8.15** App Check yayını: yeni sürüm yayında `app_check_issue` olayları (`token_missing`, `rejected`) izlenir; sayılar sıfıra yakın ve sabit olunca backend'de enforce açılır
-- [ ] **T8.16** `GET /v1/meta` → `payments.iosAppStoreOnly` (2026-11-01) uygulamada yok: `true` iken iOS'ta kripto ve diğer ödeme yöntemleri gizlenmeli (App Store satın alımı gerekir)
+- [x] **T8.16** `payments.iosAppStoreOnly`: gerek kalmadı, backend kuralı 2026-12-22'de kaldırdı (değer hep `false`)
 - [ ] **T8.10** 73d137e'nin sildiği ~3000 satır yorumun geri getirilmesi (dosya dosya; tam revert 22 çakışma verdi)
 - [ ] **T8.11** Pull request açıklaması (ne eklendi, neden, test) ve review için PR
-- [ ] **T8.12** `requestId`'yi hata ekranında/destek e-postasında göstermek
-- *Yapılmadı (müşteri kararı):* cihaz diline göre otomatik dil — varsayılan dil İngilizce kalır
+- [x] **T8.12** `requestId`'yi hata ekranında göstermek (kopyalanabilir)
+- [x] **T8.17** Backend değişiklikleri: kripto/PayPal yerine Stripe kart (bakiye yükleme + doğrudan satın alma)
+- [x] **T8.18** Müşterinin istediği 14 yeni dil: da, de, fi, it, ja, ko, nb, nl, pl, pt, sv, tr, uk, zh-Hant
+- [x] **T8.19** Uygulama telefon dilinde açılır; desteklenmeyen dilde İngilizce (müşteri isteği)
+- [x] **T8.21** Açılış animasyonu + 4 slaytlık onboarding (müşteri isteği)
+- [x] **T8.22** Stripe yerine RevenueCat: uygulama kodu
+- [x] **T8.24** Way Coin: seviyeler, coin, arkadaşlar, hediyeler (uygulama kodu)
+- [x] **T8.25** Animasyonların akıcılığı ve kutlama ekranı
+- [ ] **T8.23** RevenueCat hesabı, mağaza ürünleri, backend webhook'u; gerçek cihazda sandbox satın alma. Google Play: gelir Bilermen Nesil hesabına gelecek (karar 2026-12-28); sırada hesap sahibinin satıcı (merchant) hesabını açması var, sonra ürünler ve servis hesabı
 
 ## Müşteri/ekipten beklenenler (engelleyiciler)
 

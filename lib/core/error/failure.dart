@@ -87,7 +87,18 @@ abstract final class ApiCodes {
   static const priceChanged = 'price_changed';
   static const packageUnavailable = 'package_unavailable';
   static const maintenance = 'maintenance';
+  static const paymentsUnavailable = 'payment_provider_unavailable';
+
   static const tooManyRequests = 'rate_limited';
+
+  static const notFriends = 'not_friends';
+  static const friendBlocked = 'friend_blocked';
+  static const friendLimit = 'friend_limit';
+  static const giftUnavailable = 'gift_unavailable';
+  static const insufficientCoins = 'insufficient_coins';
+
+  // Set by the app for card payments, never sent by the API.
+  static const cardFailed = 'card_failed';
 }
 
 extension AppExceptionToFailure on AppException {

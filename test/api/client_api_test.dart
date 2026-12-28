@@ -5,7 +5,6 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:waysim/core/error/failure.dart';
-import 'package:waysim/core/error/exceptions.dart';
 import 'package:waysim/core/utils/result.dart';
 import 'package:waysim/core/services/push_router.dart';
 import 'package:waysim/core/services/push_service.dart';
@@ -36,7 +35,6 @@ import 'package:waysim/features/support/data/api_support_repository.dart';
 import 'package:waysim/features/support/presentation/cubit/chat_cubit.dart';
 import 'package:waysim/features/wallet/data/api_wallet_repository.dart';
 import 'package:waysim/features/wallet/domain/entities/wallet_entities.dart';
-import 'package:waysim/features/wallet/presentation/cubit/top_up_cubit.dart';
 import 'package:waysim/features/wallet/presentation/cubit/wallet_cubit.dart';
 
 import '../helpers/test_dependencies.dart';
@@ -102,27 +100,20 @@ Map<String, dynamic> esim({bool detail = false}) => {
     },
   if (detail) 'topup': {'allowed': true, 'count': 0, 'max': 9},
 };
-Map<String, dynamic> payment([String status = 'pending']) => {
+Map<String, dynamic> payment([
+  String status = 'pending',
+  Map<String, dynamic> extra = const {},
+]) => {
   'id': 'payment-1',
   'publicNo': 58012,
-  'provider': 'crypto',
+  'provider': 'stripe',
+  'purpose': 'topup',
   'status': status,
   'amountCents': 2500,
   'creditedCents': status == 'credited' ? 2400 : null,
-  'expiresAt': '2027-10-16T12:00:00Z',
   'createdAt': '2026-10-16T11:00:00Z',
-  'crypto': {
-    'coin': 'USDT',
-    'network': 'BEP-20',
-    'payCurrency': 'usdtbsc',
-    'payAddress': 'public-address',
-    'payExtraId': '1234',
-    'payAmount': '25.43858644',
-    'rateUsd': '0.98275',
-    'qrValue': 'qr:public-address',
-  },
+  ...extra,
 };
-
 void main() {
   late LocalStorage local;
   late MemorySecureStorage secure;
@@ -144,21 +135,14 @@ void main() {
     isRooted: true,
   );
 
-  test('meta supplies the active app languages and support address', () async {
+  test('meta supplies the support address', () async {
     final adapter = ContractAdapter((o) {
       expect(o.path, '/v1/meta');
-      return {
-        'supportedLocales': ['ru', 'en', 'it'],
-        'defaultLocale': 'ru',
-        'supportEmail': 'help@waysim.co',
-        'maintenance': false,
-      };
+      return {'supportEmail': 'help@waysim.co', 'maintenance': false};
     });
     final config = (await ApiConfigRepository(
       ApiClient(transport(adapter)),
     ).load()).dataOrNull!;
-    expect(config.supportedLocales, ['ru', 'en']);
-    expect(config.defaultLocale, 'ru');
     expect(config.supportEmail, 'help@waysim.co');
   });
 
@@ -198,55 +182,6 @@ void main() {
       expect(config.minTopUpCents, 100);
     },
   );
-
-  test('crypto coins[] drive the coin and network pickers', () async {
-    Map<String, dynamic> network(String code, String net, bool feeOnTop) => {
-      'code': code,
-      'coin': code == 'btc' ? 'BTC' : 'USDT',
-      'network': net,
-      'minCents': feeOnTop ? 100 : 940,
-      'feeOnTop': feeOnTop,
-    };
-    final adapter = ContractAdapter(
-      (o) => switch (o.path) {
-        '/v1/wallet' => {
-          'balanceCents': 0,
-          'limits': {'minCents': 100, 'maxCents': 50000},
-          'pendingPayment': null,
-        },
-        '/v1/payments/methods' => [
-          {'provider': 'crypto', 'enabled': true},
-        ],
-        '/v1/payments/crypto/currencies' => {
-          'currencies': [network('usdtbsc', 'BEP-20', true)],
-          'coins': [
-            {
-              'coin': 'USDT',
-              'networks': [
-                network('usdtbsc', 'BEP-20', true),
-                network('usdttrc20', 'TRC-20', true),
-              ],
-            },
-            {
-              'coin': 'BTC',
-              'networks': [network('btc', 'Bitcoin', false)],
-            },
-          ],
-        },
-        _ => throw StateError('Unexpected ${o.path}'),
-      },
-    );
-    final options = (await ApiWalletRepository(
-      ApiClient(transport(adapter)),
-    ).options()).dataOrNull!;
-    expect(options.minCents, 100);
-    expect(options.currencies.map((c) => c.code), [
-      'usdtbsc',
-      'usdttrc20',
-      'btc',
-    ]);
-    expect(options.currencies.map((c) => c.feeOnTop), [true, true, false]);
-  });
 
   test('invite links and a credited-payment push open the right screens', () {
     for (final link in [
@@ -302,7 +237,7 @@ void main() {
       );
       expect(
         PushRouter.routeForLink('waysim://payment/payment-1'),
-        '/balance/top-up?paymentId=payment-1',
+        '/payments/payment-1',
       );
       expect(PushRouter.routeForLink('https://evil.test/payment/1'), isNull);
       expect(PushRouter.routeForLink('waysim://esims/%2F%2Fevil.test'), isNull);
@@ -996,74 +931,15 @@ void main() {
     expect(esims.byId('esim-1'), isNotNull);
   });
 
-  test(
-    'crypto options/minimum, exact decimal/memo and credited amount come from server',
-    () async {
-      final adapter = ContractAdapter(
-        (o) => switch (o.path) {
-          '/v1/wallet' => {
-            'balanceCents': 1000,
-            'limits': {'minCents': 500, 'maxCents': 50000},
-            'pendingPayment': null,
-          },
-          '/v1/payments/methods' => [
-            {'provider': 'crypto', 'enabled': true},
-            {'provider': 'paypal', 'enabled': false},
-          ],
-          '/v1/payments/crypto/currencies' => {
-            'currencies': [
-              {
-                'code': 'usdtbsc',
-                'coin': 'USDT',
-                'network': 'BEP-20',
-                'minCents': 879,
-              },
-            ],
-          },
-          '/v1/payments' => payment(),
-          '/v1/payments/payment-1' => payment('credited'),
-          _ => throw StateError('Unexpected ${o.path}'),
-        },
-      );
-      final repo = ApiWalletRepository(ApiClient(transport(adapter)));
-      final options = (await repo.options()).dataOrNull!;
-      expect(options.methods, [TopUpMethod.crypto]);
-      expect(options.currencies.single.minCents, 879);
-      final invoice = (await repo.createTopUp(
-        amount: const Money(2500),
-        method: TopUpMethod.crypto,
-        idempotencyKey: 'payment-key',
-        payCurrency: 'usdtbsc',
-      )).dataOrNull!;
-      expect(body(adapter.requests.last), {
-        'amountCents': 2500,
-        'provider': 'crypto',
-        'payCurrency': 'usdtbsc',
-      });
-      expect(adapter.requests.last.headers['Idempotency-Key'], 'payment-key');
-      expect(invoice.crypto!.amountText, '25.43858644');
-      expect(invoice.crypto!.memo, '1234');
-      expect(invoice.crypto!.qrValue, 'qr:public-address');
-      final progress = (await repo.topUpProgress(invoice.id)).dataOrNull!;
-      expect(progress.status, TopUpStatus.credited);
-      expect(progress.creditedAmount!.cents, 2400);
-      for (final status in [
-        'review_underpaid',
-        'review_overpaid',
-        'review_late',
-      ]) {
-        expect(paymentStatus(status), TopUpStatus.review);
-      }
-      expect(paymentStatus('failed'), TopUpStatus.failed);
-      expect(paymentStatus('disputed'), TopUpStatus.processing);
-    },
-  );
-
-  test('a crypto invoice requires a nonempty address and amount', () {
-    for (final missing in ['payAddress', 'payAmount']) {
-      final invoice = payment();
-      (invoice['crypto'] as Map<String, dynamic>).remove(missing);
-      expect(() => paymentFromApi(invoice), throwsA(isA<ParsingException>()));
+  test('payment statuses', () {
+    for (final (status, expected) in [
+      ('credited', TopUpStatus.credited),
+      ('review_late', TopUpStatus.review),
+      ('disputed', TopUpStatus.review),
+      ('refunded', TopUpStatus.refunded),
+      ('failed', TopUpStatus.failed),
+    ]) {
+      expect(paymentStatus(status), expected, reason: status);
     }
   });
 
@@ -1080,96 +956,39 @@ void main() {
     );
   });
 
-  test(
-    'top-up cubit blocks below currency minimum and resumes a pending invoice without POST',
-    () async {
-      var pending = false;
-      final adapter = ContractAdapter(
-        (o) => switch (o.path) {
-          '/v1/wallet' => {
-            'balanceCents': 0,
-            'limits': {'minCents': 500, 'maxCents': 50000},
-            'pendingPayment': pending ? {'id': 'payment-1'} : null,
-          },
-          '/v1/payments/methods' => [
-            {'provider': 'crypto', 'enabled': true},
-          ],
-          '/v1/payments/crypto/currencies' => {
-            'currencies': [
-              {
-                'code': 'usdtbsc',
-                'coin': 'USDT',
-                'network': 'BEP-20',
-                'minCents': 879,
-              },
-            ],
-          },
-          '/v1/payments/payment-1' => payment('confirming'),
-          _ => throw StateError('Unexpected ${o.path}'),
-        },
-      );
-      final repo = ApiWalletRepository(ApiClient(transport(adapter)));
-      final wallet = WalletCubit(repo);
-      final cubit = TopUpCubit(
-        repository: repo,
-        wallet: wallet,
-        analytics: RecordingAnalytics(),
-      );
-      addTearDown(cubit.close);
-      addTearDown(wallet.close);
-      await cubit.initialize();
-      cubit.setAmount(const Money(200));
-      await cubit.submit();
-      expect(cubit.state.minCents, 879);
-      expect(adapter.requests.where((o) => o.method == 'POST'), isEmpty);
-      pending = true;
-      await cubit.initialize();
-      expect(cubit.state.session!.id, 'payment-1');
-      expect(cubit.state.progress.status, TopUpStatus.confirming);
-      cubit.setVisible(false);
-    },
-  );
+  test('languages the backend does not know are sent as English', () async {
+    final adapter = ContractAdapter((o) => {'documents': <Object>[]});
+    final repo = ApiLegalRepository(ApiClient(transport(adapter)));
+    await repo.documents('tr');
+    await repo.documents('ru');
+    expect(adapter.requests.map((o) => o.queryParameters['locale']), [
+      'en',
+      'ru',
+    ]);
+  });
 
-  test(
-    'payment details load by public number with received amount and fee',
-    () async {
-      final adapter = ContractAdapter(
-        (request) => switch (request.path) {
-          '/v1/payments/58008' => {
-            ...payment('review_overpaid'),
-            'publicNo': 58008,
-            'amountCents': 100,
-            'creditedCents': null,
-            'creditedAt': null,
-            'crypto': {
-              ...payment()['crypto'] as Map<String, dynamic>,
-              'payAmount': '1.02803431',
-              'paidAmount': '4.99',
-              'providerStatus': 'finished',
-              'feeCents': 3,
-              'totalCents': 103,
-            },
-          },
-          _ => throw StateError('Unexpected ${request.path}'),
+  test('payment details load by public number with card and refund', () async {
+    final adapter = ContractAdapter(
+      (o) => payment('credited', {
+        'publicNo': 58008,
+        'refundedCents': 300,
+        'method': {
+          'type': 'card',
+          'brand': 'visa',
+          'last4': '4242',
+          'wallet': 'apple_pay',
         },
-      );
-      final repo = ApiWalletRepository(ApiClient(transport(adapter)));
-      final details = (await repo.payment('58008')).dataOrNull!;
+      }),
+    );
+    final details = (await ApiWalletRepository(
+      ApiClient(transport(adapter)),
+    ).payment('58008')).dataOrNull!;
 
-      expect(adapter.requests.single.path, '/v1/payments/58008');
-      expect(details.publicNo, 58008);
-      expect(details.status, TopUpStatus.review);
-      expect(details.rawStatus, 'review_overpaid');
-      expect(details.amount.cents, 100);
-      expect(details.creditedAmount, isNull);
-      expect(details.crypto!.amountText, '1.02803431');
-      expect(details.crypto!.paidAmountText, '4.99');
-      expect(details.crypto!.providerStatus, 'finished');
-      expect(details.crypto!.feeCents, 3);
-      expect(details.crypto!.totalCents, 103);
-      expect(details.toString(), isNot(contains('public-address')));
-    },
-  );
+    expect(adapter.requests.single.path, '/v1/payments/58008');
+    expect(details.publicNo, 58008);
+    expect(details.info.card, 'Visa •••• 4242 · Apple Pay');
+    expect(details.refunded.cents, 300);
+  });
 
   test('purchase order details load by UUID', () async {
     final adapter = ContractAdapter(
@@ -1229,183 +1048,6 @@ void main() {
     expect(result.dataOrNull!.single.id, 'order-uuid');
     expect(result.dataOrNull!.single.outcome, OrderOutcome.processing);
   });
-
-  test(
-    'a late poll cannot reopen an invoice after choosing another amount',
-    () async {
-      final pendingProgress = Completer<Object?>();
-      final adapter = ContractAdapter(
-        (o) => switch (o.path) {
-          '/v1/wallet' => {
-            'balanceCents': 0,
-            'limits': {'minCents': 500, 'maxCents': 50000},
-            'pendingPayment': null,
-          },
-          '/v1/payments/methods' => [
-            {'provider': 'crypto', 'enabled': true},
-          ],
-          '/v1/payments/crypto/currencies' => {
-            'currencies': [
-              {'code': 'usdtbsc', 'coin': 'USDT', 'network': 'BEP-20'},
-            ],
-          },
-          '/v1/payments' => payment(),
-          '/v1/payments/payment-1' => pendingProgress.future,
-          _ => throw StateError('Unexpected ${o.path}'),
-        },
-      );
-      final repo = ApiWalletRepository(ApiClient(transport(adapter)));
-      final wallet = WalletCubit(repo);
-      final cubit = TopUpCubit(
-        repository: repo,
-        wallet: wallet,
-        analytics: RecordingAnalytics(),
-        initialAmount: const Money(2500),
-      );
-      addTearDown(cubit.close);
-      addTearDown(wallet.close);
-
-      await cubit.initialize();
-      await cubit.submit();
-      expect(cubit.state.phase, TopUpPhase.paying);
-      final checking = cubit.checkNow();
-      cubit.chooseAnotherAmount();
-      expect(cubit.state.phase, TopUpPhase.form);
-      expect(cubit.state.session, isNull);
-
-      pendingProgress.complete(payment('credited'));
-      await checking;
-      expect(cubit.state.phase, TopUpPhase.form);
-      expect(cubit.state.session, isNull);
-    },
-  );
-
-  test(
-    'changing coin or network creates a new payment with its API code',
-    () async {
-      var created = 0;
-      final payments = <String, Map<String, dynamic>>{};
-      const currencies = [
-        {
-          'code': 'usdttrc20',
-          'coin': 'USDT',
-          'network': 'TRC-20',
-          'minCents': 1454,
-        },
-        {
-          'code': 'usdtbsc',
-          'coin': 'USDT',
-          'network': 'BEP-20',
-          'minCents': 896,
-        },
-        {
-          'code': 'usdceth',
-          'coin': 'USDC',
-          'network': 'ERC-20',
-          'minCents': 4000,
-        },
-        {
-          'code': 'usdcbsc',
-          'coin': 'USDC',
-          'network': 'BEP-20',
-          'minCents': 900,
-        },
-      ];
-      final adapter = ContractAdapter((request) {
-        switch (request.path) {
-          case '/v1/wallet':
-            return {
-              'balanceCents': 0,
-              'limits': {'minCents': 500, 'maxCents': 50000},
-              'pendingPayment': null,
-            };
-          case '/v1/payments/methods':
-            return [
-              {'provider': 'crypto', 'enabled': true},
-            ];
-          case '/v1/payments/crypto/currencies':
-            return {'currencies': currencies};
-          case '/v1/payments' when request.method == 'POST':
-            final code = body(request)['payCurrency'];
-            final currency = currencies.singleWhere(
-              (item) => item['code'] == code,
-            );
-            final id = 'payment-${++created}';
-            final result = {
-              ...payment(),
-              'id': id,
-              'crypto': {
-                ...payment()['crypto'] as Map<String, dynamic>,
-                'payCurrency': code,
-                'coin': currency['coin'],
-                'network': currency['network'],
-                'payAddress': 'address-$code',
-                'qrValue': 'qr:$code',
-              },
-            };
-            payments[id] = result;
-            return result;
-          default:
-            return payments[request.path.split('/').last] ??
-                (throw StateError('Unexpected ${request.path}'));
-        }
-      });
-      final repo = ApiWalletRepository(ApiClient(transport(adapter)));
-      final wallet = WalletCubit(repo);
-      final cubit = TopUpCubit(
-        repository: repo,
-        wallet: wallet,
-        analytics: RecordingAnalytics(),
-        initialAmount: const Money(2500),
-      );
-      addTearDown(cubit.close);
-      addTearDown(wallet.close);
-
-      await cubit.initialize();
-      expect(cubit.state.options!.methods, [TopUpMethod.crypto]);
-      final options = cubit.state.options!.currencies;
-      expect(
-        options.map((option) => option.code),
-        currencies.map((item) => item['code']),
-      );
-      expect(cubit.state.crypto.code, 'usdtbsc');
-      expect(cubit.state.minCents, 896);
-
-      await cubit.submit();
-      expect(cubit.state.session!.crypto!.network, 'BEP-20');
-      expect(cubit.state.toString(), isNot(contains('address-usdtbsc')));
-      expect(cubit.state.toString(), isNot(contains('qr:usdtbsc')));
-      final firstId = cubit.state.session!.id;
-      await cubit.changeCryptoInvoice(options[0]);
-      expect(cubit.state.session!.id, isNot(firstId));
-      expect(cubit.state.session!.crypto!.address, 'address-usdttrc20');
-      expect(cubit.state.session!.crypto!.qrValue, 'qr:usdttrc20');
-      expect(body(adapter.requests.last)['payCurrency'], 'usdttrc20');
-
-      await cubit.changeCryptoInvoice(options[2]);
-      expect(created, 2);
-
-      await cubit.changeCryptoInvoice(options[3]);
-      expect(created, 3);
-      expect(cubit.state.session!.crypto!.coin, 'USDC');
-      expect(body(adapter.requests.last)['payCurrency'], 'usdcbsc');
-      final keys = adapter.requests
-          .where((request) => request.method == 'POST')
-          .map((request) => request.headers['Idempotency-Key'])
-          .toSet();
-      expect(keys, hasLength(3));
-
-      final resumed = TopUpCubit(
-        repository: repo,
-        wallet: wallet,
-        analytics: RecordingAnalytics(),
-      );
-      addTearDown(resumed.close);
-      await resumed.initialize(paymentId: cubit.state.session!.id);
-      expect(resumed.state.crypto.code, 'usdcbsc');
-      expect(resumed.state.amount?.cents, 2500);
-    },
-  );
 
   test(
     'cursor APIs aggregate pages; loops fail instead of running forever',

@@ -19,10 +19,6 @@ class AppConfig extends Equatable {
     this.maxTopUpCents = 50000,
     this.supportEmail = 'support@waysim.co',
     this.contacts = const AppContacts(),
-    this.supportedLocales = const ['en', 'zh', 'ru', 'es', 'fr'],
-    this.defaultLocale = 'en',
-    this.cryptoEnabled = true,
-    this.paypalEnabled = true,
     this.minSupportedVersion,
     this.storeUrl = 'https://waysim.co/app',
   });
@@ -36,11 +32,6 @@ class AppConfig extends Equatable {
   final String supportEmail;
   final AppContacts contacts;
 
-  final List<String> supportedLocales;
-  final String defaultLocale;
-  final bool cryptoEnabled;
-  final bool paypalEnabled;
-
   final String? minSupportedVersion;
   final String storeUrl;
 
@@ -53,10 +44,6 @@ class AppConfig extends Equatable {
     maxTopUpCents,
     supportEmail,
     contacts,
-    supportedLocales,
-    defaultLocale,
-    cryptoEnabled,
-    paypalEnabled,
     minSupportedVersion,
     storeUrl,
   ];

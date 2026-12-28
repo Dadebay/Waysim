@@ -29,11 +29,6 @@ class ApiConfigRepository implements ConfigRepository {
       }
     }
     final limits = wallet.mapOrNull('limits') ?? {};
-    final serverLocales = (j['supportedLocales'] as List? ?? const [])
-        .whereType<String>()
-        .where((code) => const {'en', 'zh', 'ru', 'es', 'fr'}.contains(code))
-        .toSet()
-        .toList();
     final contacts = _contacts(j.mapOrNull('contacts'));
     return AppConfig(
       referralEnabled: referral.boolVal('enabled'),
@@ -45,12 +40,6 @@ class ApiConfigRepository implements ConfigRepository {
       supportEmail:
           contacts.email?.label ?? j.str('supportEmail', 'support@waysim.co'),
       contacts: contacts,
-      supportedLocales: serverLocales.isEmpty
-          ? const ['en', 'zh', 'ru', 'es', 'fr']
-          : serverLocales,
-      defaultLocale: j.str('defaultLocale', 'en'),
-      paypalEnabled: false,
-      cryptoEnabled: true,
     );
   });
 

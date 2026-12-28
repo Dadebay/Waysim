@@ -1,10 +1,14 @@
 import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 
 import '../../../core/error/exceptions.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_helpers.dart';
 import '../../../core/network/api_response.dart';
 import '../../../core/network/device_session.dart';
+import '../../../core/network/interceptors/language_interceptor.dart';
 import '../../../core/storage/local_storage.dart';
 import '../../../core/storage/secure_storage.dart';
 import '../../../core/storage/storage_keys.dart';
@@ -26,8 +30,10 @@ class ApiAuthRepository implements AuthRepository {
 
   /// `/v1/me`, kept so a signed-in user is not demoted to guest when the app
   /// starts offline or the backend is briefly failing.
-  Future<User> _fetchMe() async {
-    final json = asMap(await api.get('/v1/me'));
+  Future<User> _fetchMe() async => _keep(await api.get('/v1/me'));
+
+  Future<User> _keep(dynamic me) async {
+    final json = asMap(me);
     await _local.setString(StorageKeys.cachedUser, jsonEncode(json));
     return _user(json);
   }
@@ -46,6 +52,7 @@ class ApiAuthRepository implements AuthRepository {
   User _user(Map<String, dynamic> j) {
     _email = j.str('email');
     final notifications = j.mapOrNull('notifications');
+    final rewards = j.mapOrNull('rewards') ?? const <String, dynamic>{};
     return User(
       publicId: j.str('id'),
       email: j.str('email'),
@@ -53,6 +60,13 @@ class ApiAuthRepository implements AuthRepository {
       notifyEsim: notifications?['esim'] as bool?,
       notifyMarketing: notifications?['marketing'] as bool?,
       supportUnread: j.mapOrNull('support')?.intVal('unread') ?? 0,
+      avatarUrl: j.strOrNull('avatarUrl'),
+      rewards: UserRewards(
+        enabled: rewards.boolVal('enabled'),
+        level: rewards.intVal('level', 1),
+        levelName: rewards.str('levelName'),
+        coinBalance: rewards.intVal('coinBalance'),
+      ),
     );
   }
 
@@ -190,6 +204,31 @@ class ApiAuthRepository implements AuthRepository {
   );
 
   @override
+  Future<Result<User>> uploadAvatar(Uint8List bytes, String filename) =>
+      apiResult(() async {
+        final extension = filename.split('.').last.toLowerCase();
+        return _keep(
+          await api.post(
+            '/v1/me/avatar',
+            data: FormData.fromMap({
+              'file': MultipartFile.fromBytes(
+                bytes,
+                filename: filename,
+                contentType: DioMediaType(
+                  'image',
+                  extension == 'jpg' ? 'jpeg' : extension,
+                ),
+              ),
+            }),
+          ),
+        );
+      });
+
+  @override
+  Future<Result<User>> deleteAvatar() =>
+      apiResult(() async => _keep(await api.delete('/v1/me/avatar')));
+
+  @override
   Future<Result<void>> updatePreferences({
     String? locale,
     bool? esim,
@@ -202,7 +241,7 @@ class ApiAuthRepository implements AuthRepository {
       await api.patch(
         '/v1/me',
         data: {
-          'locale': ?locale,
+          if (locale != null) 'locale': LanguageInterceptor.resolve(locale),
           if (esim != null || marketing != null)
             'notifications': {'esim': ?esim, 'marketing': ?marketing},
         },
